@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Erwin Lejeune · Head of Robotics</title>
+    <meta
+      name="description"
+      content="Erwin Lejeune, Head of Robotics at SIRB.AI in Abu Dhabi. Drone swarms, robot navigation, and the agents that fix robots when they break. Wake the screen to see his room at 3 a.m."
+    />
+    <meta name="theme-color" content="#05060f" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Erwin Lejeune · Head of Robotics" />
+    <meta property="og:description" content="Press start. A room at 3 a.m. in Abu Dhabi, a swarm outside the window, and a robot in the corner that won't stop looking at you." />
+    <meta property="og:image" content="https://v6.elejeune.me/og.jpg" />
+    <meta property="og:url" content="https://v6.elejeune.me" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Pick the mode before first paint so the page never flashes the wrong layout.
+      (function () {
+        var d = document.documentElement;
+        var q = location.search;
+        var mode = null;
+        var why = "";
+        try {
+          mode = localStorage.getItem("v6-mode");
+        } catch (e) {}
+        if (/[?&]lofi\b/.test(q)) mode = "lofi";
+        if (/[?&]room\b/.test(q)) mode = "hifi";
+        var gl = false;
+        try {
+          gl = !!document.createElement("canvas").getContext("webgl2");
+        } catch (e) {}
+        if (!gl) {
+          if (mode === "hifi") why = "nogl";
+          mode = "lofi";
+          why = why || "nogl";
+        }
+        if (!mode) {
+          var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var mem = navigator.deviceMemory;
+          var cores = navigator.hardwareConcurrency;
+          if (calm) {
+            mode = "lofi";
+            why = "motion";
+          } else if ((mem && mem <= 2) || (cores && cores <= 2)) {
+            mode = "lofi";
+            why = "weak";
+          } else mode = "hifi";
+        }
+        d.className = "js is-" + mode + (mode === "hifi" ? " is-locked" : "");
+        if (why) d.setAttribute("data-why", why);
+        try {
+          var t = localStorage.getItem("v6-theme");
+          if (t) d.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to the content</a>
+
+    <!-- ───────────── The black screen. Hi-fi only. ───────────── -->
+    <div class="lock" id="lock" aria-label="Standby screen">
+      <div class="lock-glass" aria-hidden="true"></div>
+      <div class="lock-bar" aria-hidden="true">
+        <span class="lock-carrier">SIRB-MESH</span>
+        <span class="lock-bars"><i></i><i></i><i></i><i></i></span>
+        <span class="lock-batt"><b></b></span>
+      </div>
+      <div class="lock-clock">
+        <time class="lock-time" id="lock-time">03:14</time>
+        <p class="lock-date"><span id="lock-date">Monday 30 November</span> · <span id="lock-ad">Abu Dhabi 03:14</span></p>
+      </div>
+      <ol class="notes" id="notes" aria-live="polite"></ol>
+      <div class="lock-start">
+        <button type="button" class="start" id="wake">
+          <span class="start-jp" aria-hidden="true">スタンバイ中</span>
+          <span class="start-label">PRESS START</span>
+          <span class="start-hint"><span class="only-fine">Click anywhere, or press any key</span><span class="only-coarse">Tap anywhere</span></span>
+        </button>
+      </div>
+      <div class="lock-foot">
+        <span>ERWIN LEJEUNE · v6</span>
+        <button type="button" class="chip" data-sound aria-pressed="false">♪ Sound off</button>
+        <a class="chip" href="?lofi" data-mode="lofi">Static version</a>
+      </div>
+      <svg class="crack" id="crack" aria-hidden="true"></svg>
+    </div>
+
+    <!-- ───────────── Room chrome. Hi-fi only. ───────────── -->
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="stage-loading" id="stage-loading"><span>NOW LOADING</span><i></i><i></i><i></i></div>
+    </div>
+
+    <header class="hud hifi-only">
+      <a class="hud-name" href="#top" data-home>
+        <span class="rec" aria-hidden="true"></span>
+        <span><b>Erwin Lejeune</b> <span class="hud-role">Head of Robotics · Abu Dhabi</span></span>
+      </a>
+      <div class="hud-right">
+        <button type="button" class="chip" data-sound aria-pressed="false">♪ Sound off</button>
+        <a class="chip" href="?lofi" data-mode="lofi">Static version</a>
+      </div>
+    </header>
+
+    <p class="hint hifi-only" id="hint"><span class="only-fine">Point at things. A ▼ means you can click it. Drag to look around.</span><span class="only-coarse">Tap things. Drag to look around.</span></p>
+
+    <nav class="dock hifi-only" aria-label="Sections">
+      <ul>
+        <li><button type="button" data-open="now"><i>01</i>Now</button></li>
+        <li><button type="button" data-open="work"><i>02</i>Work</button></li>
+        <li><button type="button" data-open="projects"><i>03</i>Projects</button></li>
+        <li><button type="button" data-open="writing"><i>04</i>Writing</button></li>
+        <li><button type="button" data-open="about"><i>05</i>About</button></li>
+        <li><button type="button" data-open="photos"><i>06</i>Photos</button></li>
+        <li><button type="button" data-open="online"><i>07</i>Online</button></li>
+      </ul>
+    </nav>
+
+    <aside class="player hifi-only" id="player" aria-label="Your session">
+      <button type="button" class="player-toggle" aria-expanded="false" aria-controls="player-body">
+        <span class="player-k">PLAYER 2</span><span class="player-rating" id="p-rating">★ 3.0</span>
+      </button>
+      <dl class="player-body" id="player-body">
+        <div><dt>Time here</dt><dd id="p-time">0:00</dd></div>
+        <div><dt>Cursor travel</dt><dd id="p-dist">0.0 m</dd></div>
+        <div><dt>Things clicked</dt><dd id="p-clicks">0</dd></div>
+        <div><dt>Looked away</dt><dd id="p-away">0 times</dd></div>
+        <div><dt>Your time</dt><dd id="p-local">–</dd></div>
+        <p class="player-note">Worked out in your browser. None of it is sent anywhere. Still a bit much, isn't it?</p>
+      </dl>
+    </aside>
+
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <div class="card-title" id="card-title" aria-hidden="true">
+      <p class="ct-ep" id="ct-ep">EPISODE 02</p>
+      <p class="ct-jp" id="ct-jp">仕事</p>
+      <p class="ct-en" id="ct-en">WORK</p>
+    </div>
+
+    <!-- ───────────── The content. All of it. In hi-fi it opens one section at a time in a window. ───────────── -->
+    <main id="content" class="page" tabindex="-1">
+      <div class="win-bar hifi-only">
+        <span class="win-ep" id="win-ep">02 / 07</span>
+        <span class="win-title" id="win-title">Work</span>
+        <span class="win-nav">
+          <button type="button" data-step="-1" aria-label="Previous section">◀</button>
+          <button type="button" data-step="1" aria-label="Next section">▶</button>
+          <button type="button" class="win-close" data-close aria-label="Close">✕</button>
+        </span>
+      </div>
+
+      <div class="page-scroll" id="page-scroll">
+        <header class="mast lofi-only" id="top">
+          <div class="mast-bar">
+            <p class="mast-id"><span class="rec" aria-hidden="true"></span> ERWIN LEJEUNE <span class="mast-v">v6</span></p>
+            <div class="mast-tools">
+              <button type="button" class="chip" id="theme" aria-label="Switch theme">◐ Theme</button>
+              <a class="chip chip-go" href="?room" data-mode="hifi">▶ Enter the room</a>
+            </div>
+          </div>
+          <nav class="mast-nav" aria-label="Sections">
+            <a href="#now">Now</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#writing">Writing</a><a href="#about">About</a><a href="#photos">Photos</a><a href="#online">Online</a>
+          </nav>
+          <p class="mast-jp" aria-hidden="true">ロボット工学 · アブダビ · 午前3時14分</p>
+          <h1>Hi, I'm Erwin.</h1>
+          <p class="lede">
+            I lead robotics at <a href="https://sirb.ai/">SIRB.AI</a> in Abu Dhabi. Mostly drone swarms, and the software
+            that notices when one of them breaks and fixes it. Eight years in robotics, leading teams since 2021, still
+            writing code.
+          </p>
+          <p class="lede lede-2">
+            Before this: swarms at TII, the first robot in a real supermarket in Denmark, planning research in Nantes, and
+            two maze competitions in Portugal. I won both.
+          </p>
+          <div class="notice" id="notice" hidden>
+            <p id="notice-text">
+              This is the static version. There's also a room: my desk at 3 a.m., a swarm outside the window, a CRT, and a
+              robot in the corner that watches your cursor.
+            </p>
+            <p><a href="?room" data-mode="hifi">▶ Open the room anyway</a></p>
+          </div>
+        </header>
+
+        <!-- 01 · the window -->
+        <section id="now" class="sec" data-object="window" data-jp="現在" aria-labelledby="now-h">
+          <header class="sec-h">
+            <p class="sec-n">01 <span aria-hidden="true">現在</span></p>
+            <h2 id="now-h">Now</h2>
+          </header>
+          <p class="kicker"><a href="https://sirb.ai/">SIRB.AI</a> · Head of Robotics · Feb 2026–now</p>
+          <p>
+            I'm on the founding team. I built the robotics team, and I own the software architecture and the autonomy
+            roadmap.
+          </p>
+          <p>
+            Most of my time goes into one problem: a swarm that keeps working when nobody is watching the link. Every
+            fault and state change lands in one timeline. Agents read that timeline, tell a link flap from a dying node,
+            and propose a repair. Deterministic rules decide whether it happens. The agents never touch the actuators.
+            Before a mission flies, a model scores it.
+          </p>
+          <p>
+            We took the stack from prototype to public launch at UMEX 2026, where it was unveiled as the Middle East's
+            first AI-powered swarm platform.
+          </p>
+          <p class="aside">
+            سرب (sirb) is Arabic for a flock, or a swarm. The lights outside the window are a small one.
+          </p>
+          <div class="try hifi-only">
+            <p class="try-h">▶ Outside the window</p>
+            <div class="btns">
+              <button type="button" data-swarm="flock">Let them flock</button>
+              <button type="button" data-swarm="eye">Ask them to look at you</button>
+              <button type="button" data-swarm="name">Spell my name</button>
+              <button type="button" data-swarm="drop">Fail a drone</button>
+            </div>
+            <p class="try-note" id="swarm-note">Fail one and watch the others close the gap. That's the job, more or less.</p>
+          </div>
+        </section>
+
+        <!-- 02 · the beige PC -->
+        <section id="work" class="sec" data-object="pc" data-jp="仕事" aria-labelledby="work-h">
+          <header class="sec-h">
+            <p class="sec-n">02 <span aria-hidden="true">仕事</span></p>
+            <h2 id="work-h">Work</h2>
+          </header>
+          <ol class="rows">
+            <li>
+              <span class="yr">2026–now</span>
+              <div>
+                <h3><a href="https://sirb.ai/">SIRB.AI</a> <span class="role">Head of Robotics</span></h3>
+                <p>Founding team. Swarm autonomy, fault management, and the team that builds them. Launched at UMEX 2026.</p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2024–now</span>
+              <div>
+                <h3><a href="https://unchainedlabs.dev/">Unchained Labs</a> <span class="role">Founder</span></h3>
+                <p>
+                  AI agents that run on a company's own models, data and machines. Kymatics, our orchestrator, turns a
+                  spoken intent into a queue of build jobs.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2024–2026</span>
+              <div>
+                <h3><a href="https://www.tii.ae/">TII</a> <span class="role">Team Lead, Robotics Software</span></h3>
+                <p>
+                  Nine engineers across autonomy, infrastructure and integration. Reworked the swarm stack: 74% less
+                  onboard CPU, 52% less bandwidth. Outdoor planning for Caltech's M4, the robot that rolls and flies.
+                  Demos that led to USD 10M+ in contracts.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2022–2024</span>
+              <div>
+                <h3><a href="https://www.tii.ae/">TII</a> <span class="role">Senior Engineer, Robotics Software</span></h3>
+                <p>
+                  Multi-robot orchestration and swarm behaviours, including bird-inspired flocking published at IROS
+                  2024. The partner demos brought in USD 3M.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2021–2022</span>
+              <div>
+                <h3><a href="https://cm-robotics.com/">Coalescent Mobile Robotics</a> <span class="role">Founding Robotics Engineer</span></h3>
+                <p>
+                  Navigation for the first robot working in a real supermarket, in Odense: planning, control,
+                  localization. When the CTO left, I ran the team.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2020–2021</span>
+              <div>
+                <h3><a href="https://www.ec-nantes.fr/">Centrale Nantes</a> <span class="role">Robotics Researcher</span></h3>
+                <p>Multi-agent pathfinding, PDDL planning, real-time ROS on Xenomai, ROS 2 latency. Four projects, two papers.</p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2020–2021</span>
+              <div>
+                <h3><a href="https://www.hiventive.com/en/">Hiventive</a> <span class="role">Software Engineer</span></h3>
+                <p>Back for a second round, remotely: Go services with PostgreSQL and Docker.</p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2019</span>
+              <div>
+                <h3><a href="https://ingeniarius.pt/">Ingeniarius</a> <span class="role">Robotics Assistant</span></h3>
+                <p>Autonomy stacks from scratch on small robots in Coimbra. Won both maze competitions, mapped and unmapped.</p>
+              </div>
+            </li>
+            <li>
+              <span class="yr">2018–2019</span>
+              <div>
+                <h3><a href="https://www.hiventive.com/en/">Hiventive</a> <span class="role">Embedded Software Engineer</span></h3>
+                <p>A virtual STM32 microcontroller in SystemC/TLM, running under QEMU. Every peripheral from the datasheet.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="more">
+            School: M.Sc. Control &amp; Robotics at Centrale Nantes, M.Sc. Computer Engineering &amp; Aeronautics at Ynov
+            Bordeaux, B.Sc. Electronics at Nantes Université. The full résumé is at
+            <a href="https://resume.elejeune.me">resume.elejeune.me</a>.
+          </p>
+        </section>
+
+        <!-- 03 · the cartridges and the CRT -->
+        <section id="projects" class="sec" data-object="tv" data-jp="作品" aria-labelledby="projects-h">
+          <header class="sec-h">
+            <p class="sec-n">03 <span aria-hidden="true">作品</span></p>
+            <h2 id="projects-h">Projects</h2>
+          </header>
+          <p class="intro">
+            Things I built on my own time. Every clip is a recording of the real thing running.
+            <span class="hifi-only">Pick a cartridge and it plays on the TV.</span>
+          </p>
+          <ul class="carts" id="carts">
+            <li data-cart="grip">
+              <button type="button" class="cart-shot" data-play="grip" aria-label="Play the grip clip"><img src="/work/grip.webp" alt="" width="960" height="540" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>grip <span class="yr">2026</span></h3>
+                <p>A git hook that quizzes you on your own diff before you commit. Fail the quiz, no push.</p>
+                <p class="links"><a href="https://github.com/guilyx/grip">Code</a><a href="https://guilyx.github.io/grip/">Docs</a></p>
+              </div>
+            </li>
+            <li data-cart="pymapf">
+              <button type="button" class="cart-shot" data-play="pymapf" aria-label="Play the PyMAPF clip"><img src="/work/pymapf.webp" alt="" width="960" height="540" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>PyMAPF <span class="yr">2021</span></h3>
+                <p>Multi-agent pathfinding on any graph: CBS, PIBT, LaCAM, MAPF-LNS, and multi-agent RL. You can watch the solvers search.</p>
+                <p class="links"><a href="https://github.com/APLA-Toolbox/pymapf">Code</a><a href="https://apla-toolbox.github.io/pymapf/">Playground</a></p>
+              </div>
+            </li>
+            <li data-cart="kymatics">
+              <button type="button" class="cart-shot" data-play="kymatics" aria-label="Play the Kymatics clip"><img src="/work/kymatics.webp" alt="" width="960" height="540" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>Kymatics <span class="yr">2026</span></h3>
+                <p>Say what you want built. Local agents turn it into a queue of jobs. Made at Unchained Labs.</p>
+                <p class="links"><a href="https://github.com/Unchained-Labs/kymatics">Code</a><a href="https://kymatics.vercel.app/">Site</a></p>
+              </div>
+            </li>
+            <li data-cart="flybots">
+              <button type="button" class="cart-shot" data-play="flybots" aria-label="Play the flybots clip"><img src="/work/flybots.webp" alt="" width="960" height="540" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>flybots <span class="yr">2026</span></h3>
+                <p>Multirotor, fixed-wing and VTOL physics written out in full, 40+ simulations, and a gym where a drone learns to fly.</p>
+                <p class="links"><a href="https://github.com/guilyx/flybots">Code</a><a href="https://guilyx.github.io/flybots/">Site</a></p>
+              </div>
+            </li>
+            <li data-cart="rostree">
+              <button type="button" class="cart-shot" data-play="rostree" aria-label="Play the rostree clip"><img src="/work/rostree.webp" alt="" width="960" height="540" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>rostree <span class="yr">2026</span></h3>
+                <p>A ROS 2 dependency graph is a DAG, not a tree. Explore it from the CLI, a TUI, or one HTML file.</p>
+                <p class="links"><a href="https://github.com/guilyx/rostree">Code</a><a href="https://guilyx.github.io/rostree/">Site</a></p>
+              </div>
+            </li>
+            <li data-cart="jupyddl">
+              <button type="button" class="cart-shot" data-play="jupyddl" aria-label="Play the PythonPDDL clip"><img src="/work/jupyddl.webp" alt="" width="960" height="611" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>PythonPDDL <span class="yr">2020</span></h3>
+                <p>A PDDL framework with no dependencies: parser, grounder, 14 planners, LM-cut and FF heuristics.</p>
+                <p class="links"><a href="https://github.com/APLA-Toolbox/PythonPDDL">Code</a><a href="https://apla-toolbox.github.io/PythonPDDL/">Site</a></p>
+              </div>
+            </li>
+            <li data-cart="roue">
+              <button type="button" class="cart-shot" data-play="roue" aria-label="Play the roue clip"><img src="/work/roue.webp" alt="" width="960" height="600" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>roue <span class="yr">2026</span></h3>
+                <p>Right-click a file, pick a format on a wheel, get the file. Offline, for the Linux desktop.</p>
+                <p class="links"><a href="https://github.com/guilyx/roue">Code</a><a href="https://guilyx.github.io/roue/">Site</a></p>
+              </div>
+            </li>
+            <li data-cart="clanker-labs">
+              <button type="button" class="cart-shot" data-play="clanker-labs" aria-label="Play the Clanker Labs clip"><img src="/work/clanker-labs.webp" alt="" width="960" height="595" loading="lazy" decoding="async" /><span>▶</span></button>
+              <div>
+                <h3>Clanker Labs <span class="yr">2026</span></h3>
+                <p>Self-host your home: notes, mail, media, passwords, money. An agent keeps it running so you don't need a sysadmin.</p>
+                <p class="links"><a href="https://github.com/Clanker-Labs">Code</a><a href="https://clanker-labs.github.io/clanker-labs-public/">Site</a></p>
+              </div>
+            </li>
+          </ul>
+          <h3 class="sub">Also</h3>
+          <ul class="also">
+            <li><a href="https://github.com/guilyx/beehave">Beehave</a> reads a robot's behavior tree and shows only the actions it can take, in order. <a class="ext" href="https://guilyx.github.io/beehave/">site</a></li>
+            <li><a href="https://github.com/guilyx/btview-vscode-plugin">BTView</a> is a visual editor for BehaviorTree.CPP inside VS Code and Cursor.</li>
+            <li><a href="https://github.com/guilyx/jarvis_ros2">jarvis_ros2</a> handles faults and recovery for ROS 2 robots, with an agent that explains what went wrong.</li>
+            <li><a href="https://github.com/guilyx/motionless">motionless</a> puts motion cues on a Linux desktop, so you can read in a moving car without feeling sick.</li>
+            <li><a href="https://github.com/guilyx/dominion">Dominion</a> is a god game in the browser. Plain JavaScript, procedural everything. <a class="ext" href="https://guilyx.github.io/dominion/play/">play</a></li>
+            <li><a href="https://github.com/guilyx/t212-mcp">t212-mcp</a> gives an AI assistant read-only access to a Trading 212 account. It cannot trade.</li>
+            <li><a href="https://github.com/guilyx/awesome-daily-minigames">awesome-daily-minigames</a> lists 281 games that give you one puzzle a day.</li>
+          </ul>
+          <p class="more">
+            Merged upstream into <a href="https://github.com/ros-navigation/navigation2/pulls?q=is%3Apr+author%3Aguilyx+is%3Amerged">navigation2</a>,
+            <a href="https://github.com/AtsushiSakai/PythonRobotics/pulls?q=is%3Apr+author%3Aguilyx+is%3Amerged">PythonRobotics</a> and
+            <a href="https://github.com/TheAlgorithms/Python/pulls?q=is%3Apr+author%3Aguilyx+is%3Amerged">TheAlgorithms/Python</a>.
+            Everything else is on <a href="https://github.com/guilyx">GitHub</a>.
+          </p>
+        </section>
+
+        <!-- 04 · the notebook -->
+        <section id="writing" class="sec" data-object="notebook" data-jp="文章" aria-labelledby="writing-h">
+          <header class="sec-h">
+            <p class="sec-n">04 <span aria-hidden="true">文章</span></p>
+            <h2 id="writing-h">Writing</h2>
+          </header>
+          <ol class="posts">
+            <li><time datetime="2026-10-19">19 Oct 2026</time><a href="https://v4.elejeune.me/blog/pi-voice-assistant/">A homemade Alexa, and the agents that will hack my house</a></li>
+            <li><time datetime="2026-08-12">12 Aug 2026</time><a href="https://v4.elejeune.me/blog/four-portfolios/">Four portfolios</a></li>
+            <li><time datetime="2026-08-11">11 Aug 2026</time><a href="https://v4.elejeune.me/blog/zucman/">zucman: a data-viz kit for a tax policy argument</a></li>
+            <li><time datetime="2026-08-10">10 Aug 2026</time><a href="https://v4.elejeune.me/blog/btview/">BTView: behavior trees you can actually review</a></li>
+            <li><time datetime="2026-08-09">09 Aug 2026</time><a href="https://v4.elejeune.me/blog/rostree/">rostree: exploring a graph instead of drawing a tree</a></li>
+            <li><time datetime="2026-08-06">06 Aug 2026</time><a href="https://v4.elejeune.me/blog/building-v4/">Building v4: leaner, and a little livelier</a></li>
+          </ol>
+          <h3 class="sub">Papers</h3>
+          <ol class="posts">
+            <li><time datetime="2024-10">Oct 2024</time><a href="https://www.researchgate.net/publication/387418977_Decentralized_Acceleration-Based_Bird-Inspired_Flocking">Decentralized Acceleration-Based Bird-Inspired Flocking</a> <span class="venue">IEEE/RSJ IROS 2024</span></li>
+            <li><time datetime="2021-03">Mar 2021</time><a href="https://www.researchgate.net/publication/350353690_Real-time_Jitter_Measurements_under_ROS2_the_Inverted_Pendulum_case">Real-time Jitter Measurements under ROS 2: the Inverted Pendulum Case</a> <span class="venue">Preprint</span></li>
+            <li><time datetime="2021-01">Jan 2021</time><a href="https://www.researchgate.net/publication/348716625_Survey_of_the_Multi-Agent_Pathfinding_Solutions">Survey of the Multi-Agent Pathfinding Solutions</a> <span class="venue">Preprint</span></li>
+          </ol>
+        </section>
+
+        <!-- 05 · the robot in the corner -->
+        <section id="about" class="sec" data-object="dog" data-jp="自己紹介" aria-labelledby="about-h">
+          <header class="sec-h">
+            <p class="sec-n">05 <span aria-hidden="true">自己紹介</span></p>
+            <h2 id="about-h">About</h2>
+          </header>
+          <p>
+            I grew up on cartridges, CRTs and anime taped off the TV, and I ended up building robots. I studied electronics
+            and then control and robotics in Nantes, worked in Bordeaux, Coimbra and Odense, and I've lived in Abu Dhabi
+            since 2022.
+          </p>
+          <p>
+            I wear two hats. As an engineer, I ship robots end to end and stay in the code through design and pull request
+            reviews. As a manager, I build teams, write roadmaps and run performance reviews.
+          </p>
+          <h3 class="sub">How I use AI</h3>
+          <p>
+            It lets a team ship more without lowering the bar, as long as there's a harness around it. Every change takes
+            the same path, whoever or whatever wrote it:
+          </p>
+          <ol class="path">
+            <li>Draft</li>
+            <li>AI review</li>
+            <li>Checks</li>
+            <li>Quiz: explain your diff</li>
+            <li>Human review</li>
+            <li>Ship</li>
+          </ol>
+          <p>On the robots it's the same idea. Agents in the loop, not in charge.</p>
+          <h3 class="sub">Hands-on</h3>
+          <p class="tags">
+            <span>ROS 2</span><span>C++</span><span>Python</span><span>Go</span><span>Rust</span><span>TypeScript</span><span>Behavior trees</span><span>Multi-agent planning</span><span>PDDL</span><span>Motion control</span><span>Embedded</span><span>Agents · MCP</span>
+          </p>
+          <p class="aside hifi-only">
+            That's Unit 6 in the corner. It doesn't do much. It does watch.
+          </p>
+        </section>
+
+        <!-- 06 · the corkboard -->
+        <section id="photos" class="sec" data-object="board" data-jp="写真" aria-labelledby="photos-h">
+          <header class="sec-h">
+            <p class="sec-n">06 <span aria-hidden="true">写真</span></p>
+            <h2 id="photos-h">Photos</h2>
+          </header>
+          <p class="intro">Off the clock: basketball, films, and a camera. These are from 2023: California and the US West, Paris, Togo, the Maldives.</p>
+          <ul class="photos" id="photo-grid">
+            <li><a href="/photos/yosemite-landscape-1600.webp" data-i="0" data-caption="Yosemite · California"><img src="/photos/yosemite-landscape-800.webp" width="1600" height="1069" alt="Yosemite valley, California" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/grand-canyon-1600.webp" data-i="1" data-caption="Grand Canyon · Arizona"><img src="/photos/grand-canyon-800.webp" width="1069" height="1600" alt="The Grand Canyon" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/clinton-ball-1600.webp" data-i="2" data-caption="3x3, at night · USA"><img src="/photos/clinton-ball-800.webp" width="1600" height="1069" alt="A 3x3 basketball player in a red jersey holding the ball on a purple court at night" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/paris-monument-1600.webp" data-i="3" data-caption="A monument · Paris"><img src="/photos/paris-monument-800.webp" width="1600" height="1069" alt="A monument in Paris" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/togo-cooking-girls-clors-1600.webp" data-i="4" data-caption="Cooking · Togo"><img src="/photos/togo-cooking-girls-clors-800.webp" width="1238" height="827" alt="People cooking outdoors in Togo" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/parisbaguette-1600.webp" data-i="5" data-caption="Paris Baguette · Paris"><img src="/photos/parisbaguette-800.webp" width="1069" height="1600" alt="Someone in pink socks walking into a lit bakery in Paris at night" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/pavel-zion-happy-1600.webp" data-i="6" data-caption="Pavel, happy · Zion"><img src="/photos/pavel-zion-happy-800.webp" width="1600" height="1069" alt="A friend smiling in Zion" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/skating-santa-monica-1600.webp" data-i="7" data-caption="Skating · Santa Monica"><img src="/photos/skating-santa-monica-800.webp" width="1069" height="1600" alt="A skater in Santa Monica" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/santabarabarapier-1600.webp" data-i="8" data-caption="The pier · Santa Barbara"><img src="/photos/santabarabarapier-800.webp" width="1600" height="1069" alt="The pier at Santa Barbara" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/maldives-hanging-shel-1600.webp" data-i="9" data-caption="Hanging shells · Maldives"><img src="/photos/maldives-hanging-shel-800.webp" width="1600" height="1069" alt="Shells hanging on a string in the Maldives" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/cathedral-lakes-1600.webp" data-i="10" data-caption="Cathedral Lakes · Yosemite"><img src="/photos/cathedral-lakes-800.webp" width="1600" height="1069" alt="Cathedral Lakes" loading="lazy" decoding="async" /></a></li>
+            <li><a href="/photos/zion-trail-1600.webp" data-i="11" data-caption="A trail · Zion"><img src="/photos/zion-trail-800.webp" width="1600" height="1069" alt="A trail in Zion" loading="lazy" decoding="async" /></a></li>
+          </ul>
+        </section>
+
+        <!-- 07 · the phone, face down -->
+        <section id="online" class="sec" data-object="phone" data-jp="連絡" aria-labelledby="online-h">
+          <header class="sec-h">
+            <p class="sec-n">07 <span aria-hidden="true">連絡</span></p>
+            <h2 id="online-h">Online</h2>
+          </header>
+          <p>
+            I'm not looking for a new role, but my inbox is open. A question about multi-agent planning, an open-source
+            idea, or just a hello: all fine, and I reply.
+          </p>
+          <ul class="online">
+            <li><span>Email</span><a href="mailto:erwin.lejeune15@gmail.com">erwin.lejeune15@gmail.com</a></li>
+            <li><span>GitHub</span><a href="https://github.com/guilyx">guilyx</a></li>
+            <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/erwinlejeune-lkn">erwinlejeune-lkn</a></li>
+            <li><span>Papers</span><a href="https://www.researchgate.net/profile/Erwin-Lejeune">ResearchGate</a></li>
+            <li><span>Résumé</span><a href="https://resume.elejeune.me">resume.elejeune.me</a></li>
+            <li><span>Music</span><a href="https://open.spotify.com/user/11147618695">Spotify</a></li>
+          </ul>
+
+          <div class="rate" id="rate">
+            <p class="rate-q">How was your visit?</p>
+            <div class="stars" role="radiogroup" aria-label="Rate your visit">
+              <button type="button" role="radio" aria-checked="false" data-star="1" aria-label="1 star">★</button>
+              <button type="button" role="radio" aria-checked="false" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" role="radio" aria-checked="false" data-star="3" aria-label="3 stars">★</button>
+              <button type="button" role="radio" aria-checked="false" data-star="4" aria-label="4 stars">★</button>
+              <button type="button" role="radio" aria-checked="false" data-star="5" aria-label="5 stars">★</button>
+            </div>
+            <p class="rate-a" id="rate-a" aria-live="polite"></p>
+          </div>
+
+          <h3 class="sub">Earlier versions</h3>
+          <ul class="versions">
+            <li><a href="https://v5.elejeune.me">v5</a> <span>2026 · a maze you solve with a robot that rolls and flies</span></li>
+            <li><a href="https://v4.elejeune.me">v4</a> <span>2026 · Astro, a blog, and boids behind the hero</span></li>
+            <li><a href="https://github.com/guilyx/v3">v3</a> <span>2025 · React and d3</span></li>
+            <li><a href="https://github.com/guilyx/v2">v2</a> <span>2022 · vanilla JS</span></li>
+            <li><a href="https://github.com/guilyx/v1">v1</a> <span>2020 · a Bootstrap template, and that's fine</span></li>
+          </ul>
+        </section>
+
+        <footer class="foot">
+          <p>© 2026 Erwin Lejeune. No trackers, no cookies. The source is on <a href="https://github.com/guilyx/v6">GitHub</a>.</p>
+          <p class="foot-jp" aria-hidden="true">つづく</p>
+        </footer>
+      </div>
+    </main>
+
+    <dialog class="viewer" id="viewer" aria-label="Viewer">
+      <div class="viewer-media" id="viewer-media"></div>
+      <p class="viewer-cap" id="viewer-cap"></p>
+      <div class="viewer-nav">
+        <button type="button" data-dir="-1" aria-label="Previous">◀</button>
+        <button type="button" class="viewer-close">Close</button>
+        <button type="button" data-dir="1" aria-label="Next">▶</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -9,7 +9,7 @@ curl -sSLf -o "$tmp/min.ttf" https://raw.githubusercontent.com/google/fonts/main
 python3 - "$tmp/extra.txt" <<'PY'
 import glob, sys
 chars = set()
-for f in ["index.html", *glob.glob("src/**/*.ts", recursive=True), *glob.glob("src/*.css")]:
+for f in ["index.html", *glob.glob("src/**/*.ts", recursive=True), *glob.glob("src/*.json"), *glob.glob("bake/**/*.ts", recursive=True), *glob.glob("src/*.css")]:
     chars |= {c for c in open(f, encoding="utf-8").read() if ord(c) > 0x7E}
 open(sys.argv[1], "w", encoding="utf-8").write("".join(sorted(chars)))
 PY

@@ -1,0 +1,17 @@
+{
+  "voice": "bm_george",
+  "speed": 0.94,
+  "gap": 0.6,
+  "lines": [
+    { "shot": "window", "sub": "Abu Dhabi. Three in the morning. Most of the city is asleep. One window is still lit.", "say": "Abu Dhabi. Three in the morning. Most of the city is asleep. One window is still lit." },
+    { "shot": "desk", "sub": "This is Erwin, Head of Robotics at SIRB.AI. He builds swarms: drones that fly together, and keep flying when one of them fails.", "say": "This is Erwin, Head of Robotics at Sirb A.I. He builds swarms: drones that fly together, and keep flying when one of them fails." },
+    { "shot": "card:2014|NANTES|電子", "sub": "He started small. Circuits in Nantes, then a microcontroller made entirely of code, in Bordeaux.", "say": "He started small. Circuits in Nahnt, then a microcontroller made entirely of code, in Bordeaux." },
+    { "shot": "card:2019|COIMBRA|2 / 2", "sub": "In Portugal, he entered two maze competitions with robots he built from scratch. He won both. He still brings it up.", "say": "In Portugal, he entered two maze competitions with robots he built from scratch. He won both. He still brings it up." },
+    { "shot": "card:2021|ODENSE|店", "sub": "In Denmark, he taught a robot to find its way around a supermarket. The shoppers were not consulted.", "say": "In Denmark, he taught a robot to find its way around a supermarket. The shoppers were not consulted." },
+    { "shot": "card:2022|ABU DHABI|群", "sub": "Then, the desert. He led a team of nine, made a swarm run on a quarter of the computing power, and planned paths for a robot that rolls and flies.", "say": "Then, the desert. He led a team of nine, made a swarm run on a quarter of the computing power, and planned paths for a robot that rolls, and flies." },
+    { "shot": "card:NOW|SIRB.AI|修", "sub": "Tonight, he is teaching swarms to repair themselves. Agents work out what broke and suggest a fix. A rule decides. A person stays in charge.", "say": "Tonight, he is teaching swarms to repair themselves. Agents work out what broke, and suggest a fix. A rule decides. A person stays in charge." },
+    { "shot": "photos", "sub": "Away from the desk, he takes photographs. Mostly of other people's cities.", "say": "Away from the desk, he takes photographs. Mostly of other people's cities." },
+    { "shot": "robot", "sub": "The robot on his desk is called Unit 6. It has been watching you since you arrived.", "say": "The robot on his desk is called Unit six. It has been watching you since you arrived." },
+    { "shot": "card:END|つづく|", "sub": "He is not looking for a new job. He does, however, answer his email.", "say": "He is not looking for a new job. He does, however, answer his email." }
+  ]
+}

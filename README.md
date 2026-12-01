@@ -19,8 +19,8 @@ Below it: About (with the documentary), Experience, Posts, Contact. Nothing else
 
 ## Weight
 
-About 270 KB on first load on a desktop, 240 KB on a phone, fonts included. The audio (475 KB) loads only
-when you press play.
+About 270 KB on first load on a desktop, 240 KB on a phone, fonts included. The audio (630 KB, 92 s) loads
+only when you press play.
 
 | | gzip |
 | -- | -- |
@@ -41,11 +41,13 @@ when you press play.
   swarm is a 2D canvas of 150 dots, clipped by the window mask so they fly behind the frame, run at 30 fps,
   and paused when the picture is off screen.
 - **The documentary** (`src/doc.ts`) is one MP3, subtitles, and a shot per line: crops of the hero
-  picture, three photos, or black title cards. Under it, a quiet chiptune synthesized in the browser
+  picture or black title cards. Under it, a quiet chiptune synthesized in the browser
   (`src/bed.ts`).
 - **The voice** is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weights TTS model
   (Apache-2.0), run locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). No API, no
   key. The script lives in `scripts/documentary.json`: `say` is what the model reads, `sub` is what you see.
+  The narrator is Kokoro's deepest British voice (`bm_lewis`), pitched down 2.5 semitones with a little EQ,
+  compression and room (ffmpeg's rubberband filter), read slowly, like a nature documentary.
 - **Fonts:** Geist for reading, DotGothic16 for the machine, Shippori Mincho B1 for headings. The last two
   are cut down to the glyphs the site uses (`scripts/fonts.sh`).
 - `prefers-reduced-motion` stops the swarm (it holds the name), the flicker and the steam.
@@ -68,7 +70,7 @@ Re-record the narration after changing `scripts/documentary.json` (needs `pip in
 soundfile`, ffmpeg, and the two model files from the kokoro-onnx releases in one folder):
 
 ```bash
-npm run narrate -- /path/to/kokoro-models bm_george
+npm run narrate -- /path/to/kokoro-models bm_lewis -2.5
 ```
 
 Re-cut the fonts after adding Japanese text: `scripts/fonts.sh` (needs `pip install fonttools brotli`).

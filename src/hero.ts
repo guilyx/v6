@@ -1,9 +1,11 @@
+import doc from "./doc.json";
 import hero from "./hero.json";
 
 // The live layer over the baked picture. Every position comes from src/hero.json, which the bake writes:
 // pixel coordinates in the 2560×1440 render, placed here as percentages of the stage.
 
 const [W, H] = hero.size;
+const LEN = `${String(Math.floor(doc.duration / 60)).padStart(2, "0")}:${String(Math.round(doc.duration % 60)).padStart(2, "0")}`;
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Pt = number[];
@@ -27,6 +29,7 @@ export function initHero(onPlay: () => void): Tv {
   const $ = (id: string) => document.getElementById(id)!;
   const stage = $("stage");
   const tvEl = $("tv");
+  tvEl.setAttribute("aria-label", `Play the documentary about Erwin, ${LEN.replace(/^0/, "")}`);
   place(tvEl, hero.screen[0], hero.screen[1]);
   place($("clock"), hero.clock[0], hero.clock[1]);
   place(stage.querySelector<HTMLElement>(".visor")!, hero.visor[0], hero.visor[1]);
@@ -75,14 +78,14 @@ export function initHero(onPlay: () => void): Tv {
     idle() {
       if (!booted) return;
       tvCh.textContent = "CH 06";
-      tv.show("■ READY", "▶ PRESS PLAY", "ABOUT.DOC · 01:19");
+      tv.show("■ READY", "▶ PRESS PLAY", `ABOUT.DOC · ${LEN}`);
     },
   };
   let pct = 0;
   const boot = setInterval(
     () => {
       pct = Math.min(100, pct + 4 + Math.random() * 9);
-      tv.show("▶▶ LOADING", `${Math.round(pct)}%`, "ABOUT.DOC · 01:19", pct / 100);
+      tv.show("▶▶ LOADING", `${Math.round(pct)}%`, `ABOUT.DOC · ${LEN}`, pct / 100);
       if (pct >= 100) {
         clearInterval(boot);
         booted = true;

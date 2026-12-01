@@ -4,11 +4,10 @@ import { startBed, stopBed } from "./bed";
 import type { Tv } from "./hero";
 
 // The About documentary: one narration file (rendered offline with an open TTS model, see
-// scripts/narrate.py), subtitles, and a shot per line. Shots are crops of the hero picture, photos, or
-// black title cards, so the whole film costs one MP3 and a few images already on the site.
+// scripts/narrate.py), subtitles, and a shot per line. Shots are crops of the hero picture or black
+// title cards, so the whole film costs one MP3 on top of what the page already loaded.
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PHOTOS = ["yosemite-landscape", "togo-cooking-girls-clors", "santabarabarapier"];
 const [HW, HH] = hero.size;
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -34,8 +33,11 @@ function shotHtml(shot: string): string {
     const [fx, fy] = mid(hero.visor[0], hero.visor[1]);
     return `<div class="shot-img" style="${heroCrop(fx - 0.01, fy + 0.03, 3.4)}"></div>`;
   }
-  if (shot === "photos")
-    return PHOTOS.map((p, i) => `<div class="shot-img" data-i="${i}" style="background-image:url(/photos/${p}-800.webp);opacity:${i ? 0 : 1};transition:opacity .8s"></div>`).join("");
+  if (shot === "home") {
+    // the near end of the desk: notebook, mug, lamp light
+    const [mx, my] = hero.mug[0];
+    return `<div class="shot-img" style="${heroCrop((mx / HW) * 0.82, (my / HH) * 0.93, 2.3)}"></div>`;
+  }
   const [a, b, c] = shot.replace("card:", "").split("|");
   return `<p class="a">${a}</p><p class="b">${b}</p>${c ? `<p class="c">${c}</p>` : ""}`;
 }
@@ -54,6 +56,11 @@ export function initDoc(tv: Tv): { play(): void } {
   const playBtn = $("doc-play");
   const lines = doc.lines;
   const total = doc.duration;
+
+  // the length comes from the narration, so re-recording never leaves a stale number on the page
+  $("doc-big-t").textContent = `A short documentary · ${mmss(total)}`;
+  time.textContent = `0:00 / ${mmss(total)}`;
+  track.setAttribute("aria-valuemax", String(Math.round(total)));
 
   // the transcript, for reading and for search engines
   $("doc-tx").innerHTML = lines.map((l) => `<li>${l.sub}</li>`).join("");
@@ -87,10 +94,6 @@ export function initDoc(tv: Tv): { play(): void } {
     }
     const line = lines[k];
     sub.textContent = line && t >= line.start - 0.1 && t <= line.end + 0.35 ? line.sub : "";
-    if (line?.shot === "photos") {
-      const i = Math.min(PHOTOS.length - 1, Math.floor(((t - line.start) / (line.end - line.start)) * PHOTOS.length));
-      shots[k].querySelectorAll<HTMLElement>("[data-i]").forEach((el) => (el.style.opacity = String(Number(el.dataset.i) === i ? 1 : 0)));
-    }
     fill.style.width = `${(t / total) * 100}%`;
     time.textContent = `${mmss(t)} / ${mmss(total)}`;
     tcEl.textContent = tc(t);

@@ -38,7 +38,7 @@ if len(sys.argv) > 3:
     min_ = ImageFont.truetype(sys.argv[2], 66)
     d.text((48, 470), "▶ PRESS PLAY", font=pix, fill=(255, 226, 122))
     d.text((46, 498), "Erwin Lejeune", font=min_, fill=(246, 241, 230))
-    d.text((48, 580), "Head of Robotics · Abu Dhabi · v6", font=pix, fill=(214, 218, 255))
+    d.text((48, 580), "Robotics · Abu Dhabi · v6", font=pix, fill=(214, 218, 255))
 og.save("public/og.jpg", quality=86, optimize=True, progressive=True)
 
 for f in sorted(os.listdir("public/hero")):

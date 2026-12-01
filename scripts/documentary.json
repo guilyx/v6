@@ -1,18 +1,58 @@
 {
-  "voice": "bm_lewis",
-  "speed": 0.86,
-  "pitch": -2.5,
-  "gap": 0.75,
+  "voice": "bm_george",
+  "speed": 0.92,
+  "pitch": 0,
+  "gap": 0.7,
   "lines": [
-    { "shot": "window", "sub": "Abu Dhabi. Three in the morning. The city sleeps. In one window, a light refuses to go out.", "say": "Abu Dhabi. Three in the morning. The city sleeps. In one window, a light refuses to go out." },
-    { "shot": "desk", "sub": "This is Erwin. A robotics leader. He has built robots, and the teams behind them, at SIRB.AI, at TII, at Coalescent Mobile Robotics.", "say": "This is Erwin. A robotics leader. He has built robots, and the teams behind them, at Sirb A.I., at T.I.I., at Coalescent Mobile Robotics." },
-    { "shot": "card:QUESTION|SENSE|感", "sub": "All his life, he has asked one question. What does it take for a machine to sense the world, and to touch it?", "say": "All his life, he has asked one question. What does it take, for a machine to sense the world... and to touch it?" },
-    { "shot": "card:ROBOTS|TOUCH|触", "sub": "His robots do not simply compute. They see. They feel their way through supermarkets. They fly in flocks over the desert.", "say": "His robots do not simply compute. They see. They feel their way through supermarkets. They fly in flocks, over the desert." },
-    { "shot": "card:SWARM|THE FALL|群", "sub": "And when one of them falls, the others notice, and go back for it. Perhaps the most human thing a machine has ever done.", "say": "And when one of them falls, the others notice, and go back for it. Perhaps the most human thing a machine has ever done." },
-    { "shot": "card:17:00|AFTER HOURS|夜", "sub": "At five, the work ends. And a second, stranger shift begins.", "say": "At five, the work ends. And a second, stranger shift begins." },
-    { "shot": "card:5 TO 9|PLAY|遊", "sub": "Until nine, he wages a small war on every stupid, useless moment of his day. With playfulness. With passion.", "say": "Until nine, he wages a small war on every stupid, useless moment of his day. With playfulness. With passion." },
-    { "shot": "home", "sub": "He rebuilt Alexa, with Claude for a brain. He wired sensors into his home. The apartment now knows things about him that he would rather it did not.", "say": "He rebuilt Alexa, with Claude for a brain. He wired sensors into his home. The apartment now knows things about him... that he would rather it did not." },
-    { "shot": "robot", "sub": "On the desk, a small robot called Unit 6 watches. Perhaps it dreams. Of what, we cannot say.", "say": "On the desk, a small robot called Unit six watches. Perhaps it dreams. Of what, we cannot say." },
-    { "shot": "card:END|つづく|", "sub": "Machines that sense the world, built with a strange and stubborn joy. We may never understand it. But the light, it seems, will stay on.", "say": "Machines that sense the world, built with a strange and stubborn joy. We may never understand it. But the light, it seems... will stay on." }
+    {
+      "shot": "window",
+      "sub": "Abu Dhabi. Three in the morning. The city sleeps. In one window, a light refuses to go out.",
+      "say": "Abu Dhabi. Three in the morning. The city sleeps. In one window, a light refuses to go out."
+    },
+    {
+      "shot": "desk",
+      "sub": "This is Erwin. A robotics leader. He has built robots, and the teams behind them, at SIRB.AI, at TII, at Coalescent Mobile Robotics.",
+      "say": "This is Erwin. A robotics leader. He has built robots, and the teams behind them, at Sirb dot A.I., at T.I.I., at Coalescent Mobile Robotics."
+    },
+    {
+      "shot": "card:QUESTION|SENSE|感",
+      "sub": "All his life, he has asked one question. What does it take for a machine to sense the world, and to touch it?",
+      "say": "All his life, he has asked one question. What does it take, for a machine to sense the world... and to touch it?"
+    },
+    {
+      "shot": "card:ROBOTS|TOUCH|触",
+      "sub": "His robots do not simply compute. They see. They feel their way through supermarkets. They fly in flocks over the desert.",
+      "say": "His robots do not simply compute. They see. They feel their way through supermarkets. They fly in flocks, over the desert."
+    },
+    {
+      "shot": "card:SWARM|THE FALL|群",
+      "sub": "And when one of them falls, the others notice, and go back for it. Perhaps the most human thing a machine has ever done.",
+      "say": "And when one of them falls, the others notice, and go back for it. Perhaps the most human thing a machine has ever done."
+    },
+    {
+      "shot": "card:17:00|AFTER HOURS|夜",
+      "sub": "At five, the work ends. And a second, stranger shift begins.",
+      "say": "At five, the work ends. And a second, stranger shift begins."
+    },
+    {
+      "shot": "card:5 TO 9|PLAY|遊",
+      "sub": "Until nine, he wages a small war on every stupid, useless moment of his day. With playfulness. With passion.",
+      "say": "Until nine, he wages a small war on every stupid, useless moment of his day. With playfulness. With passion."
+    },
+    {
+      "shot": "home",
+      "sub": "He rebuilt Alexa, with Claude for a brain. He wired sensors into his home. The apartment now knows things about him that he would rather it did not.",
+      "say": "He rebuilt Alexa, with Claude for a brain. He wired sensors into his home. The apartment now knows things about him... that he would rather it did not."
+    },
+    {
+      "shot": "robot",
+      "sub": "On the desk, a small robot called Unit 6 watches. Perhaps it dreams. Of what, we cannot say.",
+      "say": "On the desk, a small robot called Unit six watches. Perhaps it dreams. Of what, we cannot say."
+    },
+    {
+      "shot": "card:END|つづく|",
+      "sub": "Machines that sense the world, built with a strange and stubborn joy. We may never understand it. But the light, it seems, will stay on.",
+      "say": "Machines that sense the world, built with a strange and stubborn joy. We may never understand it. But the light, it seems... will stay on."
+    }
   ]
 }

@@ -19,8 +19,8 @@ Below it: About (with the documentary), Experience, Posts, Contact. Nothing else
 
 ## Weight
 
-About 270 KB on first load on a desktop, 240 KB on a phone, fonts included. The audio (630 KB, 92 s) loads
-only when you press play.
+About 270 KB on first load on a desktop, 240 KB on a phone, fonts included. The documentary (3.3 MB, 88 s,
+H.264 with the narration in it) loads only when you press play, and streams.
 
 | | gzip |
 | -- | -- |
@@ -40,14 +40,18 @@ only when you press play.
 - **The live layer** (`src/hero.ts`) positions plain elements over the picture from `src/hero.json`. The
   swarm is a 2D canvas of 150 dots, clipped by the window mask so they fly behind the frame, run at 30 fps,
   and paused when the picture is off screen.
-- **The documentary** (`src/doc.ts`) is one MP3, subtitles, and a shot per line: crops of the hero
-  picture or black title cards. Under it, a quiet chiptune synthesized in the browser
-  (`src/bed.ts`).
+- **The documentary** is a film rendered frame by frame from the same scene (`bake/film.ts`), one shot per
+  narration line: a push out of the window, a dolly along the desk, a CCTV corner camera, a robot's
+  machine-vision view with detection boxes, the swarm losing a drone and closing the gap, the clock turning
+  17:00, a homemade voice assistant, a home-sensor readout, Unit 6 waking up. `npm run film` renders it
+  (960×540, 24 fps) and muxes the narration into `public/doc/film.mp4`. The player (`src/doc.ts`) adds
+  subtitles from `src/doc.json` and a quiet chiptune synthesized in the browser (`src/bed.ts`).
 - **The voice** is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weights TTS model
   (Apache-2.0), run locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). No API, no
   key. The script lives in `scripts/documentary.json`: `say` is what the model reads, `sub` is what you see.
-  The narrator is Kokoro's deepest British voice (`bm_lewis`), pitched down 2.5 semitones with a little EQ,
-  compression and room (ffmpeg's rubberband filter), read slowly, like a nature documentary.
+  The narrator is Kokoro's `bm_george` (British, male), unprocessed apart from a little EQ and levelling,
+  read slowly, like a nature documentary. `narrate.py` takes an optional pitch shift, but it makes the
+  voice sound more synthetic.
 - **Fonts:** Geist for reading, DotGothic16 for the machine, Shippori Mincho B1 for headings. The last two
   are cut down to the glyphs the site uses (`scripts/fonts.sh`).
 - `prefers-reduced-motion` stops the swarm (it holds the name), the flicker and the steam.
@@ -67,10 +71,15 @@ npm run bake
 ```
 
 Re-record the narration after changing `scripts/documentary.json` (needs `pip install kokoro-onnx
-soundfile`, ffmpeg, and the two model files from the kokoro-onnx releases in one folder):
+soundfile`, ffmpeg, and the two model files from the kokoro-onnx releases in one folder), then re-render the
+film (about 20 minutes on a CPU):
 
 ```bash
-npm run narrate -- /path/to/kokoro-models bm_lewis -2.5
+npm run narrate -- /path/to/kokoro-models bm_george
+```
+
+```bash
+npm run film
 ```
 
 Re-cut the fonts after adding Japanese text: `scripts/fonts.sh` (needs `pip install fonttools brotli`).
@@ -88,7 +97,9 @@ src/doc.json            narration timings (written by narrate.py)
 bake/                   the three.js scene the picture is rendered from
 scripts/                bake, narrate, fonts
 public/hero/            the picture, at three sizes, and the window mask
-public/doc/             the narration
+public/doc/             the documentary film and its poster
+bake/film.ts            the documentary's shots
+bake/narration.mp3      the narration, before it's muxed into the film
 ```
 
 Previous versions: [v5](https://github.com/guilyx/v5) · [v4](https://github.com/guilyx/v4) · [v3](https://github.com/guilyx/v3) · [v2](https://github.com/guilyx/v2) · [v1](https://github.com/guilyx/v1)

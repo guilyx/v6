@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "bake": "node scripts/bake.mjs bake/out && python3 scripts/bake-images.py bake/out",
-    "narrate": "python3 scripts/narrate.py"
+    "narrate": "python3 scripts/narrate.py",
+    "film": "node scripts/film.mjs bake/out/frames"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0"

@@ -2,7 +2,8 @@
 
 pip install kokoro-onnx soundfile   (and ffmpeg built with rubberband)
 Model files (from the kokoro-onnx releases): kokoro-v1.0.int8.onnx, voices-v1.0.bin. Pass their folder as
-the first argument. Reads scripts/documentary.json; writes public/doc/narration.mp3 and src/doc.json.
+the first argument. Reads scripts/documentary.json; writes bake/narration.mp3 (the film's soundtrack) and
+src/doc.json (the timings the film is cut to).
 Usage: python3 scripts/narrate.py <model-dir> [voice] [semitones]
 """
 import json, os, subprocess, sys, tempfile
@@ -28,21 +29,19 @@ for line in spec["lines"]:
     t += dur + spec["gap"]
     print(f"{t:6.2f}s  {line['sub'][:60]}")
 
-# A deeper, warmer narrator: pitch down (formants with it), lift the lows, soften the highs, a little
-# compression and a small room. Durations don't change, so the timings above stay true.
+# Light finishing only: a touch of warmth and level. Optional pitch (semitones) for a deeper voice, though
+# it makes the voice sound more synthetic. Durations don't change, so the timings above stay true.
 chain = []
 if pitch:
     chain.append(f"rubberband=pitch={2 ** (pitch / 12):.4f}:formant=shifted")
 chain += [
-    "bass=g=4:f=110",
-    "equalizer=f=3500:t=q:w=1:g=-2",
-    "acompressor=threshold=-18dB:ratio=3:attack=10:release=150:makeup=2",
-    "aecho=0.8:0.5:40|70:0.10|0.06",
+    "bass=g=2.5:f=120",
+    "equalizer=f=4000:t=q:w=1:g=-1.5",
+    "acompressor=threshold=-20dB:ratio=2:attack=15:release=200:makeup=1.5",
     "loudnorm=I=-16:TP=-1.5",
 ]
-os.makedirs("public/doc", exist_ok=True)
 with tempfile.NamedTemporaryFile(suffix=".wav") as f:
     sf.write(f.name, np.concatenate(parts), sr)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f.name, "-af", ",".join(chain), "-ar", "44100", "-ac", "1", "-b:a", "56k", "public/doc/narration.mp3"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f.name, "-af", ",".join(chain), "-ar", "44100", "-ac", "1", "-b:a", "96k", "bake/narration.mp3"], check=True)
 json.dump({"voice": voice, "duration": round(t, 2), "lines": lines}, open("src/doc.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("total", round(t, 2), "s")

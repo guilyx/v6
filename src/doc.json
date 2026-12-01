@@ -1,66 +1,66 @@
 {
- "voice": "bm_lewis",
- "duration": 92.07,
+ "voice": "bm_george",
+ "duration": 87.77,
  "lines": [
   {
    "shot": "window",
    "sub": "Abu Dhabi. Three in the morning. The city sleeps. In one window, a light refuses to go out.",
    "start": 0.9,
-   "end": 8.2
+   "end": 7.56
   },
   {
    "shot": "desk",
    "sub": "This is Erwin. A robotics leader. He has built robots, and the teams behind them, at SIRB.AI, at TII, at Coalescent Mobile Robotics.",
-   "start": 8.95,
-   "end": 20.34
+   "start": 8.26,
+   "end": 19.14
   },
   {
    "shot": "card:QUESTION|SENSE|感",
    "sub": "All his life, he has asked one question. What does it take for a machine to sense the world, and to touch it?",
-   "start": 21.09,
-   "end": 28.53
+   "start": 19.84,
+   "end": 27.0
   },
   {
    "shot": "card:ROBOTS|TOUCH|触",
    "sub": "His robots do not simply compute. They see. They feel their way through supermarkets. They fly in flocks over the desert.",
-   "start": 29.28,
-   "end": 38.01
+   "start": 27.7,
+   "end": 36.19
   },
   {
    "shot": "card:SWARM|THE FALL|群",
    "sub": "And when one of them falls, the others notice, and go back for it. Perhaps the most human thing a machine has ever done.",
-   "start": 38.76,
-   "end": 46.55
+   "start": 36.89,
+   "end": 44.38
   },
   {
    "shot": "card:17:00|AFTER HOURS|夜",
    "sub": "At five, the work ends. And a second, stranger shift begins.",
-   "start": 47.3,
-   "end": 52.05
+   "start": 45.08,
+   "end": 49.65
   },
   {
    "shot": "card:5 TO 9|PLAY|遊",
    "sub": "Until nine, he wages a small war on every stupid, useless moment of his day. With playfulness. With passion.",
-   "start": 52.8,
-   "end": 60.97
+   "start": 50.35,
+   "end": 58.33
   },
   {
    "shot": "home",
    "sub": "He rebuilt Alexa, with Claude for a brain. He wired sensors into his home. The apartment now knows things about him that he would rather it did not.",
-   "start": 61.72,
-   "end": 72.39
+   "start": 59.03,
+   "end": 69.16
   },
   {
    "shot": "robot",
    "sub": "On the desk, a small robot called Unit 6 watches. Perhaps it dreams. Of what, we cannot say.",
-   "start": 73.14,
-   "end": 80.61
+   "start": 69.86,
+   "end": 76.99
   },
   {
    "shot": "card:END|つづく|",
    "sub": "Machines that sense the world, built with a strange and stubborn joy. We may never understand it. But the light, it seems, will stay on.",
-   "start": 81.36,
-   "end": 91.32
+   "start": 77.69,
+   "end": 87.07
   }
  ]
 }

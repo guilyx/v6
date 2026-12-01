@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const out = process.argv[2] ?? "bake/out";
 mkdirSync(out, { recursive: true });
-const server = await createServer({ server: { port: 5199, strictPort: true }, logLevel: "error" });
+const server = await createServer({ server: { port: 5199, strictPort: true, hmr: false, watch: null }, logLevel: "error" });
 await server.listen();
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

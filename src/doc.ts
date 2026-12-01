@@ -1,55 +1,19 @@
 import doc from "./doc.json";
-import hero from "./hero.json";
 import { startBed, stopBed } from "./bed";
 import type { Tv } from "./hero";
 
-// The About documentary: one narration file (rendered offline with an open TTS model, see
-// scripts/narrate.py), subtitles, and a shot per line. Shots are crops of the hero picture or black
-// title cards, so the whole film costs one MP3 on top of what the page already loaded.
+// The About documentary: a film rendered offline from the same scene as the hero (bake/film.ts), with the
+// narration muxed in (scripts/narrate.py, an open TTS model run locally). Subtitles come from src/doc.json,
+// the same timings the film was cut to. Nothing loads until you press play.
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const [HW, HH] = hero.size;
-
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const tc = (s: number) => `00:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-/** A crop of the hero centred on a point, zoomed in. */
-function heroCrop(fx: number, fy: number, zoom: number): string {
-  const pos = (f: number) => Math.max(0, Math.min(100, ((f * zoom - 0.5) / (zoom - 1)) * 100));
-  return `background-image:image-set(url(/hero/hero-1920.avif) type('image/avif'), url(/hero/hero-1920.webp) type('image/webp'));background-size:${zoom * 100}% auto;background-position:${pos(fx)}% ${pos(fy)}%`;
-}
-
-function shotHtml(shot: string): string {
-  const mid = (a: number[], b: number[]) => [(a[0] + b[0]) / 2 / HW, (a[1] + b[1]) / 2 / HH];
-  if (shot === "window") {
-    const [x0, y0, x1, y1] = hero.window;
-    return `<div class="shot-img" style="${heroCrop((x0 + x1) / 2 / HW, (y0 + (y1 - y0) * 0.38) / HH, 1.7)}"></div>`;
-  }
-  if (shot === "desk") {
-    const [fx, fy] = mid(hero.screen[0], hero.screen[1]);
-    return `<div class="shot-img" style="${heroCrop(fx, fy + 0.05, 1.45)}"></div>`;
-  }
-  if (shot === "robot") {
-    const [fx, fy] = mid(hero.visor[0], hero.visor[1]);
-    return `<div class="shot-img" style="${heroCrop(fx - 0.01, fy + 0.03, 3.4)}"></div>`;
-  }
-  if (shot === "home") {
-    // the near end of the desk: notebook, mug, lamp light
-    const [mx, my] = hero.mug[0];
-    return `<div class="shot-img" style="${heroCrop((mx / HW) * 0.82, (my / HH) * 0.93, 2.3)}"></div>`;
-  }
-  const [a, b, c] = shot.replace("card:", "").split("|");
-  return `<p class="a">${a}</p><p class="b">${b}</p>${c ? `<p class="c">${c}</p>` : ""}`;
-}
 
 export function initDoc(tv: Tv): { play(): void } {
   const $ = (id: string) => document.getElementById(id)!;
   const root = $("doc");
-  const audio = $("doc-audio") as HTMLAudioElement;
-  const shotBox = $("doc-shot");
+  const film = $("doc-video") as HTMLVideoElement;
   const sub = $("doc-sub");
-  const state = $("doc-state");
-  const tcEl = $("doc-tc");
   const fill = $("doc-fill");
   const time = $("doc-time");
   const track = $("doc-track");
@@ -58,106 +22,71 @@ export function initDoc(tv: Tv): { play(): void } {
   const total = doc.duration;
 
   // the length comes from the narration, so re-recording never leaves a stale number on the page
-  $("doc-big-t").textContent = `A short documentary · ${mmss(total)}`;
+  $("doc-big-t").textContent = `A short documentary about me · ${mmss(total)}`;
   time.textContent = `0:00 / ${mmss(total)}`;
   track.setAttribute("aria-valuemax", String(Math.round(total)));
-
-  // the transcript, for reading and for search engines
   $("doc-tx").innerHTML = lines.map((l) => `<li>${l.sub}</li>`).join("");
 
-  let shots: HTMLElement[] = [];
-  function build(): void {
-    if (shots.length) return;
-    shots = lines.map((l) => {
-      const el = document.createElement("div");
-      el.className = `shot ${l.shot.startsWith("card:") ? "shot-card" : ""}`;
-      el.innerHTML = shotHtml(l.shot);
-      shotBox.appendChild(el);
-      return el;
-    });
-  }
-
-  let current = -1;
   function show(t: number): void {
-    let k = lines.findIndex((l, i) => t >= l.start - 0.25 && t < (lines[i + 1]?.start ?? Infinity) - 0.25);
-    if (t < lines[0].start - 0.25) k = 0;
-    if (k !== current && k >= 0) {
-      shots[current]?.classList.remove("is-on");
-      shots[k].classList.add("is-on");
-      // restart the slow zoom on each new shot
-      shots[k].querySelectorAll<HTMLElement>(".shot-img").forEach((el) => {
-        el.style.animation = "none";
-        void el.offsetWidth;
-        el.style.animation = "";
-      });
-      current = k;
-    }
-    const line = lines[k];
-    sub.textContent = line && t >= line.start - 0.1 && t <= line.end + 0.35 ? line.sub : "";
-    fill.style.width = `${(t / total) * 100}%`;
+    const line = lines.find((l) => t >= l.start - 0.1 && t <= l.end + 0.35);
+    sub.textContent = line ? line.sub : "";
+    fill.style.width = `${Math.min(100, (t / total) * 100)}%`;
     time.textContent = `${mmss(t)} / ${mmss(total)}`;
-    tcEl.textContent = tc(t);
     track.setAttribute("aria-valuenow", String(Math.round(t)));
   }
 
   let raf = 0;
   const loop = () => {
-    show(audio.currentTime);
-    tv.show("▶ PLAY", `${mmss(audio.currentTime)} / ${mmss(total)}`, "ABOUT.DOC", audio.currentTime / total);
+    show(film.currentTime);
+    tv.show("▶ PLAY", `${mmss(film.currentTime)} / ${mmss(total)}`, "ABOUT.DOC", film.currentTime / total);
     raf = requestAnimationFrame(loop);
   };
 
   function play(): void {
-    build();
     root.classList.add("is-started");
-    if (audio.ended) audio.currentTime = 0;
-    void audio.play();
-  }
-  function pause(): void {
-    audio.pause();
+    if (film.ended) film.currentTime = 0;
+    void film.play();
   }
 
-  audio.addEventListener("play", () => {
-    state.textContent = "▶ PLAY";
+  film.addEventListener("play", () => {
     playBtn.textContent = "❚❚";
     playBtn.setAttribute("aria-label", "Pause");
     if (!CALM) startBed();
     cancelAnimationFrame(raf);
     loop();
   });
-  audio.addEventListener("pause", () => {
-    state.textContent = audio.ended ? "■ END" : "❚❚ PAUSE";
+  film.addEventListener("pause", () => {
     playBtn.textContent = "▶";
     playBtn.setAttribute("aria-label", "Play");
     stopBed();
     cancelAnimationFrame(raf);
-    show(audio.currentTime);
+    show(film.currentTime);
     tv.idle();
   });
-  audio.addEventListener("ended", () => {
+  film.addEventListener("ended", () => {
     sub.textContent = "";
     tv.idle();
   });
 
   $("doc-big").addEventListener("click", play);
-  playBtn.addEventListener("click", () => (audio.paused ? play() : pause()));
+  film.addEventListener("click", () => (film.paused ? play() : film.pause()));
+  playBtn.addEventListener("click", () => (film.paused ? play() : film.pause()));
   const seek = (t: number) => {
-    build();
     root.classList.add("is-started");
-    audio.currentTime = Math.max(0, Math.min(total - 0.1, t));
-    show(audio.currentTime);
+    film.currentTime = Math.max(0, Math.min(total - 0.1, t));
+    show(film.currentTime);
   };
   track.addEventListener("click", (e) => {
     const r = track.getBoundingClientRect();
     seek(((e.clientX - r.left) / r.width) * total);
   });
   track.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") seek(audio.currentTime + 5);
-    if (e.key === "ArrowLeft") seek(audio.currentTime - 5);
+    if (e.key === "ArrowRight") seek(film.currentTime + 5);
+    if (e.key === "ArrowLeft") seek(film.currentTime - 5);
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
-      if (audio.paused) play();
-      else pause();
+      if (film.paused) play();
+      else film.pause();
     }
   });
 

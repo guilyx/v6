@@ -9,6 +9,16 @@ import { INK, PIXEL, box, canvasTex, cyl, glow, place, plane, rbox, rng, sphere,
 
 export interface Desk {
   group: THREE.Group;
+  /** Handles the film animates. */
+  parts: {
+    screen: THREE.Mesh;
+    tvLight: THREE.PointLight;
+    lamp: THREE.SpotLight;
+    warm: THREE.PointLight;
+    bulb: THREE.Mesh;
+    dog: ReturnType<typeof buildDog>;
+    consoleDisplay: THREE.Mesh;
+  };
   /** Points the page needs, in world space. */
   marks: Record<string, THREE.Vector3[]>;
 }
@@ -96,7 +106,8 @@ export function buildDesk(): Desk {
   const con = new THREE.Group();
   con.add(rbox([0.5, 0.1, 0.36], 0.015, toon(C.console), [0, 0.05, 0]));
   con.add(box([0.22, 0.015, 0.06], toon(0x15151c), [-0.06, 0.1, -0.05]));
-  con.add(box([0.14, 0.04, 0.005], glow(0x0b1a16, 1), [0.13, 0.055, 0.181], { ink: false }));
+  const consoleDisplay = box([0.14, 0.04, 0.005], glow(0x0b1a16, 1), [0.13, 0.055, 0.181], { ink: false });
+  con.add(consoleDisplay);
   for (let k = 0; k < 4; k++) con.add(box([0.03, 0.012, 0.01], toon(0x5a5c6b), [-0.18 + k * 0.045, 0.03, 0.18]));
   con.add(box([0.01, 0.01, 0.004], glow(0xff3b30, 2.4), [-0.21, 0.065, 0.182], { ink: false }));
   place(con, [0, 0.74, -1.5]);
@@ -344,5 +355,5 @@ export function buildDesk(): Desk {
   cable([[0.0, 1.0, -1.72], [0.3, 0.75, -1.85], [0.9, 0.745, -1.8], [1.4, 0.745, -1.9], [1.7, 0.6, -1.98]], 0.007);
   cable([[-0.72, 0.75, -1.68], [-0.9, 0.745, -1.85], [-1.6, 0.745, -1.9], [-1.8, 0.5, -1.98]], 0.006);
 
-  return { group: g, marks };
+  return { group: g, marks, parts: { screen, tvLight, lamp, warm, bulb, dog, consoleDisplay } };
 }

@@ -39,6 +39,8 @@ of 5 cold loads each:
 | first contentful paint | 0.60 s | 0.44 s | 1.4× faster |
 | bytes for the first screen | 295 KB | 163 KB | 1.8× less |
 
+`docs/speed-card.png` is the square version with the three biggest changes, for sharing.
+
 To run it again, serve two builds (`npx vite preview --port …`) and:
 
 ```bash
@@ -46,7 +48,7 @@ node scripts/bench.cjs 5 docs/speed-results.json before=http://localhost:4174/ a
 ```
 
 ```bash
-node scripts/bench-chart.cjs docs/speed-results.json docs/speed.png
+node scripts/bench-chart.cjs docs/speed-results.json docs
 ```
 
 What made the difference:
@@ -133,7 +135,7 @@ src/hero.json           where things are in the picture (written by the bake)
 src/doc.json            narration timings (written by narrate.py)
 bake/                   the three.js scene the picture is rendered from
 scripts/                bake, narrate, fonts, benchmark
-docs/                   the benchmark's results and chart
+docs/                   the benchmark's results and charts
 src/assets/hero/        the picture, at three sizes, and the window mask
 src/assets/doc/          the documentary film and its poster
 bake/film.ts            the documentary's shots

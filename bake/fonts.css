@@ -1,0 +1,11 @@
+/* The bake and film pages need more glyphs than the site (kanji on the poster, neon and title cards). */
+@font-face {
+  font-family: "DotGothic16";
+  src: url("./fonts/dotgothic16-bake.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Shippori Mincho B1";
+  src: url("./fonts/mincho-800-bake.woff2") format("woff2");
+  font-weight: 800;
+}

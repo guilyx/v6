@@ -1,4 +1,4 @@
-import "../src/styles.css";
+import "./fonts.css";
 import * as THREE from "three";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import doc from "../src/doc.json";

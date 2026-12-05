@@ -1,3 +1,4 @@
+import posterUrl from "./assets/doc/poster.jpg";
 import doc from "./doc.json";
 import { startBed, stopBed } from "./bed";
 import type { Tv } from "./hero";
@@ -26,6 +27,18 @@ export function initDoc(tv: Tv): { play(): void } {
   time.textContent = `0:00 / ${mmss(total)}`;
   track.setAttribute("aria-valuemax", String(Math.round(total)));
   $("doc-tx").innerHTML = lines.map((l) => `<li>${l.sub}</li>`).join("");
+
+  // the poster only loads when the player is about to be seen (lazy images load far too early on phones)
+  const poster = root.querySelector<HTMLImageElement>(".doc-poster")!;
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      poster.src = posterUrl;
+      io.disconnect();
+    },
+    { rootMargin: "300px 0px" },
+  );
+  io.observe(root);
 
   function show(t: number): void {
     const line = lines.find((l) => t >= l.start - 0.1 && t <= l.end + 0.35);

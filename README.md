@@ -17,34 +17,54 @@ A few things on it are live:
 
 Below it: About (with the documentary), Experience, Posts, Contact. Nothing else.
 
-## Weight
+## Speed
 
-About 270 KB on first load on a desktop, 240 KB on a phone, fonts included. The documentary (3.3 MB, 88 s,
-H.264 with the narration in it) loads only when you press play, and streams.
+The first screen on a phone is about 130 KB: the HTML with the CSS inlined (11 KB), 5 KB of JS, two fonts
+(29 KB + 4 KB), the picture (69 KB AVIF) and the window mask (9 KB). The documentary (3.3 MB, 88 s, H.264
+with the narration in it) loads only when you press play, and streams.
 
-| | gzip |
-| -- | -- |
-| JS | 7 KB |
-| CSS | 4 KB |
-| hero picture (AVIF) | 38 KB (1280) · 68 KB (1920) · 100 KB (2560) |
-| window mask | 21 KB |
-| fonts | Geist 29 KB, pixel 21 KB, Mincho 47 KB |
+Measured on a throttled phone (4× slower CPU, slow 4G), before and after the speed pass:
+
+| | before | after |
+| -- | -- | -- |
+| main thread busy while idle | 99.6% | 2.9% |
+| long tasks during load | 2,658 ms | 223 ms |
+| slow frames while scrolling the page | 19 (worst 83 ms) | 0 (worst 17 ms) |
+| first contentful paint | 1.28 s | 0.48 s |
+| largest contentful paint | 1.88 s | 1.15 s |
+| bytes for the first screen | 295 KB | 130 KB |
+
+What made the difference:
+
+- The swarm runs in a Web Worker on an OffscreenCanvas (`src/swarm.worker.ts`), at 1× resolution and
+  24 fps, with neighbours found through a grid instead of every pair. The window mask is a CSS mask, not a
+  pass over the canvas every frame. Browsers without OffscreenCanvas run the same code on the page.
+- No blend modes, blur filters or backdrop blur on anything that moves; the scanlines cover only the
+  picture; sections below the fold use `content-visibility: auto`.
+- Pointer handlers never read layout; positions are measured on resize and scroll.
+- The stylesheet is inlined and the two fonts the first screen needs are preloaded (`vite.config.ts`).
+  The display fonts are cut to the glyphs the page shows: 4 KB each.
+- `sizes` uses `vh`, not `svh`: the browser's preload scanner doesn't understand `svh` and fetched the
+  2560 px picture on phones on top of the right one.
+- Every asset has a hashed name and `vercel.json` caches `/assets/` for a year, so a second visit only
+  fetches the HTML.
 
 ## How it's made
 
 - **The picture is rendered once, at build time.** `bake/` is a three.js scene (toon materials, an ink
   pass for the line art, bloom). `npm run bake` opens it in a headless browser, renders 2560×1440, renders
   a mask of the window, and records where the screen, clock, robot eye, lamp and mug are. Then
-  `scripts/bake-images.py` writes AVIF/WebP at three sizes, the mask, `src/hero.json` and the social card.
+  `scripts/bake-images.py` writes AVIF/WebP at three sizes and the mask to `src/assets/hero/`, plus
+  `src/hero.json` and the social card.
   The page itself has no 3D.
 - **The live layer** (`src/hero.ts`) positions plain elements over the picture from `src/hero.json`. The
-  swarm is a 2D canvas of 150 dots, clipped by the window mask so they fly behind the frame, run at 30 fps,
-  and paused when the picture is off screen.
+  swarm (`src/swarm.ts`) is 110 dots on a canvas, clipped by the window mask so they fly behind the frame,
+  drawn in a worker and paused when the picture is off screen.
 - **The documentary** is a film rendered frame by frame from the same scene (`bake/film.ts`), one shot per
   narration line: a push out of the window, a dolly along the desk, a CCTV corner camera, a robot's
   machine-vision view with detection boxes, the swarm losing a drone and closing the gap, the clock turning
   17:00, a homemade voice assistant, a home-sensor readout, Unit 6 waking up. `npm run film` renders it
-  (960×540, 24 fps) and muxes the narration into `public/doc/film.mp4`. The player (`src/doc.ts`) adds
+  (960×540, 24 fps) and muxes the narration into `src/assets/doc/film.mp4`. The player (`src/doc.ts`) adds
   subtitles from `src/doc.json` and a quiet chiptune synthesized in the browser (`src/bed.ts`).
 - **The voice** is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weights TTS model
   (Apache-2.0), run locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). No API, no
@@ -53,7 +73,8 @@ H.264 with the narration in it) loads only when you press play, and streams.
   read slowly, like a nature documentary. `narrate.py` takes an optional pitch shift, but it makes the
   voice sound more synthetic.
 - **Fonts:** Geist for reading, DotGothic16 for the machine, Shippori Mincho B1 for headings. The last two
-  are cut down to the glyphs the site uses (`scripts/fonts.sh`).
+  are cut down to the glyphs the site uses (`scripts/fonts.sh`); the bake and film pages use fuller cuts
+  in `bake/fonts/`.
 - `prefers-reduced-motion` stops the swarm (it holds the name), the flicker and the steam.
 
 ## Commands
@@ -89,15 +110,16 @@ Re-cut the fonts after adding Japanese text: `scripts/fonts.sh` (needs `pip inst
 ```
 index.html              the page
 src/main.ts             header, wiring
-src/hero.ts             overlays on the picture, the swarm
+src/hero.ts             overlays on the picture; starts the swarm
+src/swarm.ts            the swarm (src/swarm.worker.ts runs it off the main thread)
 src/doc.ts              the documentary player
 src/bed.ts              the music under it
 src/hero.json           where things are in the picture (written by the bake)
 src/doc.json            narration timings (written by narrate.py)
 bake/                   the three.js scene the picture is rendered from
 scripts/                bake, narrate, fonts
-public/hero/            the picture, at three sizes, and the window mask
-public/doc/             the documentary film and its poster
+src/assets/hero/        the picture, at three sizes, and the window mask
+src/assets/doc/          the documentary film and its poster
 bake/film.ts            the documentary's shots
 bake/narration.mp3      the narration, before it's muxed into the film
 ```

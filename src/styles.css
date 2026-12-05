@@ -47,18 +47,6 @@ body {
   font: 17px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-/* grain and scanlines over everything, like a tape */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.5;
-  background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 a {
   color: var(--link);
   text-underline-offset: 3px;
@@ -128,9 +116,7 @@ button {
     box-shadow 0.3s;
 }
 .top.is-solid {
-  background: rgba(10, 11, 31, 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(10, 11, 31, 0.95);
   box-shadow: 0 1px 0 var(--line);
 }
 .brand {
@@ -163,6 +149,7 @@ button {
 .hero {
   --hh: min(56.25vw, 100svh);
   position: relative;
+  contain: layout paint;
   height: var(--hh);
   min-height: 380px;
   overflow: hidden;
@@ -172,6 +159,14 @@ button {
   .hero {
     --hh: 74svh;
   }
+}
+/* scanlines over the picture, like a tape; a plain gradient, nothing to recompute */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px);
 }
 .stage {
   position: absolute;
@@ -192,7 +187,8 @@ button {
 }
 .swarm {
   pointer-events: none;
-  mix-blend-mode: screen;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
 }
 .fx {
   pointer-events: none;
@@ -201,8 +197,7 @@ button {
   width: 26%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.32), rgba(255, 150, 80, 0.1) 45%, transparent 70%);
-  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.22), rgba(255, 150, 80, 0.07) 45%, transparent 70%);
   animation: lamp 7s steps(1) infinite;
 }
 @keyframes lamp {
@@ -224,8 +219,7 @@ button {
   }
 }
 .neon {
-  background: radial-gradient(closest-side, rgba(255, 79, 163, 0.22), transparent 75%);
-  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 79, 163, 0.16), transparent 75%);
   transform: scale(1.4, 2.2);
   animation: neon 9s steps(1) infinite;
 }
@@ -259,8 +253,7 @@ button {
   width: 26%;
   height: 50%;
   border-radius: 50%;
-  background: rgba(255, 245, 230, 0.32);
-  filter: blur(6px);
+  background: radial-gradient(closest-side, rgba(255, 245, 230, 0.3), rgba(255, 245, 230, 0.1) 55%, transparent);
   animation: steam 4.5s ease-in infinite;
   opacity: 0;
 }
@@ -409,6 +402,8 @@ main {
 .sec {
   padding-top: 76px;
   scroll-margin-top: 40px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
 .sec-n {
   margin: 0;
@@ -606,10 +601,20 @@ main {
   justify-content: center;
   gap: 6px;
   border: 0;
-  background:
-    linear-gradient(rgba(10, 11, 31, 0.35), rgba(10, 11, 31, 0.55)),
-    url("/doc/poster.jpg") center / cover;
+  background: #05060f;
   cursor: pointer;
+}
+.doc-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+.doc-big-k,
+.doc-big-t {
+  position: relative;
 }
 .doc-big-k {
   font-family: var(--pixel);

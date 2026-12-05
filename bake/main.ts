@@ -1,4 +1,4 @@
-import "../src/styles.css";
+import "./fonts.css";
 import * as THREE from "three";
 import { buildDesk } from "./desk";
 import { buildPost } from "./lib/post";

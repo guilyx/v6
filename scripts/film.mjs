@@ -1,5 +1,5 @@
 // Render the About documentary: starts Vite, opens bake/film.html, renders frames, then encodes them with
-// the narration into public/doc/film.mp4 and writes a poster.
+// the narration into src/assets/doc/film.mp4 and writes a poster.
 //   node scripts/film.mjs <frames-dir>                    render everything (in parallel parts), then encode
 //   node scripts/film.mjs <frames-dir> --only 120,480     just those frames, for a quick look
 import { createServer } from "vite";
@@ -52,12 +52,12 @@ if (only) {
       }
     }),
   );
-  mkdirSync("public/doc", { recursive: true });
+  mkdirSync("src/assets/doc", { recursive: true });
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "24", "-i", `${dir}/%05d.jpg`, "-i", "bake/narration.mp3",
     "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "35", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-ac", "1",
-    "-shortest", "-movflags", "+faststart", "public/doc/film.mp4"], { stdio: "inherit" });
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${dir}/00150.jpg`, "-q:v", "4", "public/doc/poster.jpg"], { stdio: "inherit" });
-  console.log("wrote public/doc/film.mp4 and public/doc/poster.jpg");
+    "-shortest", "-movflags", "+faststart", "src/assets/doc/film.mp4"], { stdio: "inherit" });
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${dir}/00150.jpg`, "-q:v", "5", "-vf", "scale=640:-2", "src/assets/doc/poster.jpg"], { stdio: "inherit" });
+  console.log("wrote src/assets/doc/film.mp4 and poster.jpg");
 }
 await browser.close();
 await server.close();

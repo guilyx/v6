@@ -7,7 +7,6 @@
     <meta name="description" content="Erwin Lejeune, a robotics leader in Abu Dhabi: robots that sense and interact with the world. SIRB.AI, TII, Coalescent Mobile Robotics." />
     <meta name="theme-color" content="#0a0b1f" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href="/hero/hero-1920.avif" type="image/avif" imagesrcset="/hero/hero-1280.avif 1280w, /hero/hero-1920.avif 1920w, /hero/hero-2560.avif 2560w" imagesizes="max(100vw, 140svh)" fetchpriority="high" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Erwin Lejeune · Robotics" />
     <meta property="og:description" content="A desk in Abu Dhabi at 3 a.m., a swarm outside the window, and a short documentary about the person who sits there." />
@@ -31,11 +30,11 @@
     <section class="hero" id="top" aria-label="Erwin's desk in Abu Dhabi at night">
       <div class="stage" id="stage">
         <picture>
-          <source type="image/avif" srcset="/hero/hero-1280.avif 1280w, /hero/hero-1920.avif 1920w, /hero/hero-2560.avif 2560w" sizes="max(100vw, 140svh)" />
+          <source type="image/avif" srcset="/src/assets/hero/hero-1280.avif 1280w, /src/assets/hero/hero-1920.avif 1920w, /src/assets/hero/hero-2560.avif 2560w" sizes="(max-aspect-ratio: 5/4) 80vh, 100vw" />
           <img
-            src="/hero/hero-1920.webp"
-            srcset="/hero/hero-1280.webp 1280w, /hero/hero-1920.webp 1920w, /hero/hero-2560.webp 2560w"
-            sizes="max(100vw, 140svh)"
+            src="/src/assets/hero/hero-1920.webp"
+            srcset="/src/assets/hero/hero-1280.webp 1280w, /src/assets/hero/hero-1920.webp 1920w, /src/assets/hero/hero-2560.webp 2560w"
+            sizes="(max-aspect-ratio: 5/4) 80vh, 100vw"
             width="2560"
             height="1440"
             alt="A desk under a window at night in Abu Dhabi: a CRT television on a game console, a stack of cartridges, a desk lamp, a plant, a pink neon sign reading 待機中, and a small robot on a charging pad. A drone swarm flies over the skyline."
@@ -70,9 +69,10 @@
 
         <figure class="doc" id="doc">
           <div class="doc-screen" id="doc-screen">
-            <div class="doc-shot"><video id="doc-video" src="/doc/film.mp4" poster="/doc/poster.jpg" preload="none" playsinline></video></div>
+            <div class="doc-shot"><video id="doc-video" src="/src/assets/doc/film.mp4" preload="none" playsinline></video></div>
             <p class="doc-sub" id="doc-sub" aria-live="polite"></p>
             <button type="button" class="doc-big" id="doc-big" aria-label="Play the documentary">
+              <img class="doc-poster" alt="" width="960" height="540" decoding="async" />
               <span class="doc-big-k">▶ PLAY</span>
               <span class="doc-big-t" id="doc-big-t">A short documentary about me</span>
             </button>

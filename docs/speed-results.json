@@ -1,0 +1,111 @@
+{
+ "when": "2026-12-05T11:12:13.838Z",
+ "runs": 5,
+ "profile": "412x915 @2.6x, CPU 4x slower, 1.6 Mbps / 150 ms",
+ "results": {
+  "before": [
+   {
+    "fcp": 884,
+    "lcp": 2124,
+    "load": 2054.300000000003,
+    "longTasks": 2814,
+    "firstKB": 294.8408203125,
+    "idleBusy": 99.59362725865955,
+    "slowFrames": 20,
+    "worstFrame": 83.30000000000109
+   },
+   {
+    "fcp": 588,
+    "lcp": 1960,
+    "load": 1885.6000000000058,
+    "longTasks": 2553,
+    "firstKB": 294.8408203125,
+    "idleBusy": 99.67075181937903,
+    "slowFrames": 20,
+    "worstFrame": 100.10000000000036
+   },
+   {
+    "fcp": 576,
+    "lcp": 2064,
+    "load": 1980.8999999999942,
+    "longTasks": 2775,
+    "firstKB": 294.8408203125,
+    "idleBusy": 99.59827521037036,
+    "slowFrames": 21,
+    "worstFrame": 100.10000000000036
+   },
+   {
+    "fcp": 604,
+    "lcp": 1972,
+    "load": 1915.1000000000058,
+    "longTasks": 2869,
+    "firstKB": 294.8408203125,
+    "idleBusy": 99.6768290242066,
+    "slowFrames": 18,
+    "worstFrame": 100.10000000000036
+   },
+   {
+    "fcp": 612,
+    "lcp": 2028,
+    "load": 1971.2999999999884,
+    "longTasks": 2760,
+    "firstKB": 294.8408203125,
+    "idleBusy": 99.53738052833599,
+    "slowFrames": 20,
+    "worstFrame": 100
+   }
+  ],
+  "after": [
+   {
+    "fcp": 460,
+    "lcp": 1128,
+    "load": 1096.1000000000058,
+    "longTasks": 232,
+    "firstKB": 162.515625,
+    "idleBusy": 3.324096213928549,
+    "slowFrames": 0,
+    "worstFrame": 16.80000000000109
+   },
+   {
+    "fcp": 436,
+    "lcp": 1148,
+    "load": 1097.2999999999884,
+    "longTasks": 181,
+    "firstKB": 162.515625,
+    "idleBusy": 3.5821401760420932,
+    "slowFrames": 0,
+    "worstFrame": 16.80000000000109
+   },
+   {
+    "fcp": 404,
+    "lcp": 1156,
+    "load": 1105.1999999999825,
+    "longTasks": 154,
+    "firstKB": 162.515625,
+    "idleBusy": 4.106987729987041,
+    "slowFrames": 0,
+    "worstFrame": 16.80000000000109
+   },
+   {
+    "fcp": 440,
+    "lcp": 1140,
+    "load": 1096.8000000000175,
+    "longTasks": 180,
+    "firstKB": 162.515625,
+    "idleBusy": 4.298997324865026,
+    "slowFrames": 0,
+    "worstFrame": 16.80000000000109
+   },
+   {
+    "fcp": 448,
+    "lcp": 1148,
+    "load": 1103.5999999999767,
+    "longTasks": 179,
+    "firstKB": 162.515625,
+    "idleBusy": 3.6231879852272284,
+    "slowFrames": 0,
+    "worstFrame": 16.80000000000109
+   }
+  ]
+ }
+}

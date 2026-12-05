@@ -19,20 +19,35 @@ Below it: About (with the documentary), Experience, Posts, Contact. Nothing else
 
 ## Speed
 
-The first screen on a phone is about 130 KB: the HTML with the CSS inlined (11 KB), 5 KB of JS, two fonts
-(29 KB + 4 KB), the picture (69 KB AVIF) and the window mask (9 KB). The documentary (3.3 MB, 88 s, H.264
-with the narration in it) loads only when you press play, and streams.
+The first screen on a phone is about 160 KB: the HTML with the CSS inlined (26 KB before compression),
+17 KB of JS, two fonts (29 KB + 4 KB), the picture (70 KB AVIF) and the window mask (9 KB). The
+documentary (3.3 MB, 88 s, H.264 with the narration in it) loads only when you press play, and streams.
 
-Measured on a throttled phone (4× slower CPU, slow 4G), before and after the speed pass:
+Before and after the speed pass, on an emulated mid-range phone (4× slower CPU, 1.6 Mbps, 150 ms), median
+of 5 cold loads each:
 
-| | before | after |
-| -- | -- | -- |
-| main thread busy while idle | 99.6% | 2.9% |
-| long tasks during load | 2,658 ms | 223 ms |
-| slow frames while scrolling the page | 19 (worst 83 ms) | 0 (worst 17 ms) |
-| first contentful paint | 1.28 s | 0.48 s |
-| largest contentful paint | 1.88 s | 1.15 s |
-| bytes for the first screen | 295 KB | 130 KB |
+![Speed pass: before and after](docs/speed.png)
+
+| | before | after | change |
+| -- | --: | --: | -- |
+| main thread busy while idle | 99.6% | 3.6% | 27× less |
+| long tasks while loading | 2,775 ms | 180 ms | 15× less |
+| slow frames while scrolling | 20 | 0 | all gone |
+| worst frame while scrolling | 100 ms | 17 ms | 6× shorter |
+| largest contentful paint | 2.03 s | 1.15 s | 1.8× faster |
+| page fully loaded | 1.97 s | 1.10 s | 1.8× faster |
+| first contentful paint | 0.60 s | 0.44 s | 1.4× faster |
+| bytes for the first screen | 295 KB | 163 KB | 1.8× less |
+
+To run it again, serve two builds (`npx vite preview --port …`) and:
+
+```bash
+node scripts/bench.cjs 5 docs/speed-results.json before=http://localhost:4174/ after=http://localhost:4175/
+```
+
+```bash
+node scripts/bench-chart.cjs docs/speed-results.json docs/speed.png
+```
 
 What made the difference:
 
@@ -117,7 +132,8 @@ src/bed.ts              the music under it
 src/hero.json           where things are in the picture (written by the bake)
 src/doc.json            narration timings (written by narrate.py)
 bake/                   the three.js scene the picture is rendered from
-scripts/                bake, narrate, fonts
+scripts/                bake, narrate, fonts, benchmark
+docs/                   the benchmark's results and chart
 src/assets/hero/        the picture, at three sizes, and the window mask
 src/assets/doc/          the documentary film and its poster
 bake/film.ts            the documentary's shots

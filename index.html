@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Erwin Lejeune · Robotics</title>
-    <meta name="description" content="Erwin Lejeune, a robotics leader in Abu Dhabi: robots that sense and interact with the world. SIRB.AI, TII, Coalescent Mobile Robotics." />
-    <meta name="theme-color" content="#0a0b1f" />
+    <meta name="description" content="Erwin Lejeune, a robotics leader in Abu Dhabi: robots that see, feel and find their way. SIRB.AI, TII, Coalescent Mobile Robotics." />
+    <meta name="theme-color" content="#07090b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Erwin Lejeune · Robotics" />
-    <meta property="og:description" content="A desk in Abu Dhabi at 3 a.m., a swarm outside the window, and a short documentary about the person who sits there." />
+    <meta property="og:description" content="It never rains in this city. A two-minute opening, then the file." />
     <meta property="og:image" content="https://v6.elejeune.me/og.jpg" />
     <meta property="og:url" content="https://v6.elejeune.me" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -37,61 +37,63 @@
             sizes="(max-aspect-ratio: 5/4) 80vh, 100vw"
             width="2560"
             height="1440"
-            alt="A desk under a window at night in Abu Dhabi: a CRT television on a game console, a stack of cartridges, a desk lamp, a plant, a pink neon sign reading 待機中, and a small robot on a charging pad. A drone swarm flies over the skyline."
+            alt="A desk under a rain-streaked window at night: a CRT television, a stack of cartridges, a desk lamp, a plant, a pink neon sign reading 待機中, and a small robot asleep on its charging pad. Outside, a dark city with neon signs and a swarm of lights in the sky."
             fetchpriority="high"
             decoding="async"
           />
         </picture>
         <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
+        <i class="fx rain" id="rain" aria-hidden="true"></i>
         <i class="fx lamp" aria-hidden="true"></i>
         <i class="fx neon" aria-hidden="true"></i>
         <i class="fx steam" aria-hidden="true"><b></b><b></b><b></b></i>
         <span class="clock" id="clock" aria-hidden="true">03:14</span>
         <span class="visor" aria-hidden="true"><i class="eye" id="eye"></i></span>
-        <button type="button" class="tv" id="tv" aria-label="Play the documentary about Erwin">
-          <span class="tv-top"><span id="tv-state">▶▶ LOADING</span><span id="tv-ch">CH 06</span></span>
-          <span class="tv-mid" id="tv-mid"><span class="tv-bar"><i id="tv-bar"></i></span><span id="tv-pct">0%</span></span>
-          <span class="tv-bot" id="tv-bot">ABOUT.DOC</span>
+        <button type="button" class="tv" id="tv" aria-label="Play the opening">
+          <span class="tv-top"><span>CASE 06-117</span><span>CH 06</span></span>
+          <span class="tv-mid"><span class="blink">▶ PLAY</span></span>
+          <span class="tv-bot" id="tv-len">2:00</span>
         </button>
       </div>
-      <a class="scroll" href="#about" aria-label="Scroll to About">▼</a>
+
+      <div class="cine" id="cine" hidden>
+        <div class="cine-frame">
+          <video id="film" preload="none" playsinline></video>
+          <p class="cine-sub" id="cine-sub" aria-live="polite"></p>
+        </div>
+        <div class="cine-bar">
+          <button type="button" class="cine-btn" id="cine-play" aria-label="Pause">❚❚</button>
+          <div class="cine-track" id="cine-track" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0" tabindex="0"><i id="cine-fill"></i></div>
+          <span class="cine-time" id="cine-time">0:00</span>
+          <button type="button" class="cine-btn cine-skip" id="cine-skip">Skip ↓</button>
+        </div>
+      </div>
     </section>
+
+    <div class="slate">
+      <button type="button" class="slate-play" id="play"><span aria-hidden="true">▶</span> <span id="play-label">Play the opening</span></button>
+      <p class="slate-line" id="slate-line">“It never rains in this city.”</p>
+      <span class="slate-meta" id="slate-meta">2:00 · sound on</span>
+    </div>
 
     <main>
       <section id="about" class="sec">
-        <p class="sec-n">01 <span aria-hidden="true">自己紹介</span></p>
-        <h2>About</h2>
+        <p class="sec-n">01 · About <span aria-hidden="true">記録</span></p>
+        <h2>The file</h2>
         <p class="lede">
-          Hi, I'm Erwin. I build robots that see, feel and find their way around the real world, and I lead the
-          teams that make them: SIRB.AI, TII, and Coalescent before that. After hours I build silly little apps that
-          fix the annoying bits of my day, like a homemade Alexa running on Claude and a flat full of sensors.
+          That's the legend. The truth is less dramatic: I build robots that see, feel and find their way around,
+          and I lead the teams that make them, now at SIRB.AI, before that TII and Coalescent. After hours I wire up
+          my own flat: a voice assistant running on Claude, and far too many sensors.
         </p>
-
-        <figure class="doc" id="doc">
-          <div class="doc-screen" id="doc-screen">
-            <div class="doc-shot"><video id="doc-video" src="/src/assets/doc/film.mp4" preload="none" playsinline></video></div>
-            <p class="doc-sub" id="doc-sub" aria-live="polite"></p>
-            <button type="button" class="doc-big" id="doc-big" aria-label="Play the documentary">
-              <img class="doc-poster" alt="" width="960" height="540" decoding="async" />
-              <span class="doc-big-k">▶ PLAY</span>
-              <span class="doc-big-t" id="doc-big-t">A short documentary about me</span>
-            </button>
-          </div>
-          <div class="doc-bar">
-            <button type="button" class="doc-btn" id="doc-play" aria-label="Play">▶</button>
-            <div class="doc-track" id="doc-track" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="88" aria-valuenow="0" tabindex="0"><i id="doc-fill"></i></div>
-            <span class="doc-time" id="doc-time">0:00</span>
-          </div>
-          <details class="doc-tx">
-            <summary>Transcript</summary>
-            <ol id="doc-tx"></ol>
-          </details>
-        </figure>
+        <details class="tx">
+          <summary>Read the opening</summary>
+          <ol id="tx"></ol>
+        </details>
       </section>
 
       <section id="experience" class="sec">
-        <p class="sec-n">02 <span aria-hidden="true">仕事</span></p>
-        <h2>Experience</h2>
+        <p class="sec-n">02 · Experience <span aria-hidden="true">足跡</span></p>
+        <h2>The trail</h2>
         <ol class="rows">
           <li><span class="yr">2026–now</span><b><a href="https://sirb.ai/">SIRB.AI</a></b><span class="role">Head of Robotics</span><span class="what">Swarms that repair themselves.</span></li>
           <li><span class="yr">2024–now</span><b><a href="https://unchainedlabs.dev/">Unchained Labs</a></b><span class="role">Founder</span><span class="what">AI agents on your own machines.</span></li>
@@ -105,8 +107,8 @@
       </section>
 
       <section id="posts" class="sec">
-        <p class="sec-n">03 <span aria-hidden="true">文章</span></p>
-        <h2>Posts</h2>
+        <p class="sec-n">03 · Posts <span aria-hidden="true">通信</span></p>
+        <h2>Transmissions</h2>
         <ol class="rows posts">
           <li><time datetime="2026-10-19">Oct 2026</time><a href="https://v4.elejeune.me/blog/pi-voice-assistant/">A homemade Alexa, and the agents that will hack my house</a></li>
           <li><time datetime="2026-08-12">Aug 2026</time><a href="https://v4.elejeune.me/blog/four-portfolios/">Four portfolios</a></li>
@@ -118,9 +120,9 @@
       </section>
 
       <section id="contact" class="sec">
-        <p class="sec-n">04 <span aria-hidden="true">連絡</span></p>
-        <h2>Contact</h2>
-        <p class="lede">My inbox is open: robots, side projects, or just a hello. I always reply.</p>
+        <p class="sec-n">04 · Contact <span aria-hidden="true">伝言</span></p>
+        <h2>Leave a message</h2>
+        <p class="lede">My inbox is open: robots, side projects, or just a hello. I always reply, eventually.</p>
         <ul class="links">
           <li><a href="mailto:erwin.lejeune15@gmail.com">erwin.lejeune15@gmail.com</a></li>
           <li><a href="https://github.com/guilyx">GitHub</a></li>
@@ -133,7 +135,7 @@
     <footer class="foot">
       <span>© 2026 Erwin Lejeune</span>
       <span>Earlier: <a href="https://v5.elejeune.me">v5</a> <a href="https://v4.elejeune.me">v4</a> · <a href="https://github.com/guilyx/v6">source</a></span>
-      <span class="foot-jp" aria-hidden="true">つづく</span>
+      <span class="foot-jp"><span class="foot-case">Case 06-117 · open</span> <span aria-hidden="true">つづく</span></span>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

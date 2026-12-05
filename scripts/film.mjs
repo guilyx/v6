@@ -1,5 +1,5 @@
 // Render the opening film: starts Vite, opens bake/film.html, renders frames, then encodes them with the
-// narration into src/assets/story/film.mp4 and writes a poster.
+// narration into src/assets/story/film.mp4. The page needs no poster: the film opens on the same picture.
 //   node scripts/film.mjs <frames-dir>                    render everything (in parallel parts), then encode
 //   node scripts/film.mjs <frames-dir> --only 120,480     just those frames, for a quick look
 import { createServer } from "vite";
@@ -56,8 +56,7 @@ if (only) {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "24", "-i", `${dir}/%05d.jpg`, "-i", "bake/narration.mp3",
     "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "35", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
     "-shortest", "-movflags", "+faststart", "src/assets/story/film.mp4"], { stdio: "inherit" });
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${dir}/00120.jpg`, "-q:v", "5", "-vf", "scale=960:-2", "src/assets/story/poster.jpg"], { stdio: "inherit" });
-  console.log("wrote src/assets/story/film.mp4 and poster.jpg");
+  console.log("wrote src/assets/story/film.mp4");
 }
 await browser.close();
 await server.close();

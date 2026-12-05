@@ -1,13 +1,12 @@
 import maskUrl from "./assets/hero/window-mask.png";
 import type { SwarmMsg } from "./swarm";
-import doc from "./doc.json";
 import hero from "./hero.json";
+import { LENGTH } from "./opening";
 
 // The live layer over the baked picture. Every position comes from src/hero.json, which the bake writes:
 // pixel coordinates in the 2560×1440 render, placed here as percentages of the stage.
 
 const [W, H] = hero.size;
-const LEN = `${String(Math.floor(doc.duration / 60)).padStart(2, "0")}:${String(Math.round(doc.duration % 60)).padStart(2, "0")}`;
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Pt = number[];
@@ -22,16 +21,12 @@ function at(el: HTMLElement, p: Pt): void {
   el.style.top = `${(p[1] / H) * 100}%`;
 }
 
-export interface Tv {
-  show(top: string, mid: string, bottom: string, progress?: number): void;
-  idle(): void;
-}
-
-export function initHero(onPlay: () => void): Tv {
+export function initHero(onPlay: () => void): void {
   const $ = (id: string) => document.getElementById(id)!;
   const stage = $("stage");
   const tvEl = $("tv");
-  tvEl.setAttribute("aria-label", `Play the documentary about Erwin, ${LEN.replace(/^0/, "")}`);
+  tvEl.setAttribute("aria-label", `Play the opening, ${LENGTH}`);
+  $("tv-len").textContent = LENGTH;
   place(tvEl, hero.screen[0], hero.screen[1]);
   place($("clock"), hero.clock[0], hero.clock[1]);
   place(stage.querySelector<HTMLElement>(".visor")!, hero.visor[0], hero.visor[1]);
@@ -41,6 +36,11 @@ export function initHero(onPlay: () => void): Tv {
   const [wx0, wy0, wx1, wy1] = hero.window;
   const canvas = $("swarm") as HTMLCanvasElement;
   place(canvas, [wx0, wy0], [wx1, wy1]);
+  // rain on the glass: two layers of streaks sliding down, cut to the window by the same mask as the swarm
+  const rain = $("rain");
+  place(rain, [wx0, wy0], [wx1, wy1]);
+  rain.style.setProperty("mask-image", `url(${maskUrl})`);
+  rain.style.setProperty("-webkit-mask-image", `url(${maskUrl})`);
 
   // ── the console's clock: Abu Dhabi time ──
   const clock = $("clock");
@@ -76,41 +76,10 @@ export function initHero(onPlay: () => void): Tv {
     { passive: true },
   );
 
-  // ── the CRT ──
-  const tvState = $("tv-state");
-  const tvCh = $("tv-ch");
-  const tvMid = $("tv-mid");
-  const tvBot = $("tv-bot");
-  let booted = false;
-  const tv: Tv = {
-    show(top, mid, bottom, progress) {
-      tvState.textContent = top;
-      tvBot.textContent = bottom;
-      tvMid.innerHTML = progress === undefined ? `<span class="blink">${mid}</span>` : `<span class="tv-bar"><i style="width:${progress * 100}%"></i></span><span>${mid}</span>`;
-    },
-    idle() {
-      if (!booted) return;
-      tvCh.textContent = "CH 06";
-      tv.show("■ READY", "▶ PRESS PLAY", `ABOUT.DOC · ${LEN}`);
-    },
-  };
-  let pct = 0;
-  const boot = setInterval(
-    () => {
-      pct = Math.min(100, pct + 4 + Math.random() * 9);
-      tv.show("▶▶ LOADING", `${Math.round(pct)}%`, `ABOUT.DOC · ${LEN}`, pct / 100);
-      if (pct >= 100) {
-        clearInterval(boot);
-        booted = true;
-        tv.idle();
-      }
-    },
-    CALM ? 1 : 140,
-  );
+  // ── the CRT plays the opening ──
   tvEl.addEventListener("click", onPlay);
 
   startSwarm(canvas);
-  return tv;
 }
 
 // ── The swarm runs in a worker when the browser can hand it the canvas, on the page otherwise ──

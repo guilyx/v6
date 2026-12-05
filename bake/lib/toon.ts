@@ -102,6 +102,7 @@ export function rng(seed: number): () => number {
 
 export const PIXEL = '"DotGothic16", ui-monospace, monospace';
 export const MINCHO = '"Shippori Mincho B1", serif';
+export const KUFI = '"Reem Kufi", sans-serif';
 
 /** Hotspot registry entry: what the cursor says, and what a click does. */
 export interface Hot {

@@ -9,3 +9,8 @@
   src: url("./fonts/mincho-800-bake.woff2") format("woff2");
   font-weight: 800;
 }
+@font-face {
+  font-family: "Reem Kufi";
+  src: url("./fonts/kufi-bake.woff2") format("woff2");
+  font-weight: 400 700;
+}

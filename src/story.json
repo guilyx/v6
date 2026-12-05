@@ -1,0 +1,125 @@
+{
+ "voice": "bm_george",
+ "duration": 119.78,
+ "lines": [
+  {
+   "act": "open",
+   "shot": "rain",
+   "sub": "It never rains in this city.",
+   "start": 3.5,
+   "end": 6.32
+  },
+  {
+   "act": "open",
+   "shot": "window",
+   "sub": "Except on the nights it remembers him.",
+   "start": 7.52,
+   "end": 10.69
+  },
+  {
+   "act": "legend",
+   "shot": "desk",
+   "sub": "He came from the west, with salt in his coat, and a question he couldn't put down.",
+   "start": 13.09,
+   "end": 18.83
+  },
+  {
+   "act": "legend",
+   "shot": "eye",
+   "sub": "What would it take for iron to open its eyes?",
+   "start": 20.13,
+   "end": 23.72
+  },
+  {
+   "act": "legend",
+   "shot": "file",
+   "sub": "In the old reports, he's only a name. Erwin. No rank. No photograph.",
+   "start": 25.72,
+   "end": 31.41
+  },
+  {
+   "act": "legend",
+   "shot": "towers",
+   "sub": "Three houses took him in. None of them woke up the same.",
+   "start": 33.01,
+   "end": 37.56
+  },
+  {
+   "act": "legend",
+   "shot": "vision",
+   "sub": "He taught their machines to see. To feel their way through crowds, in aisles lit after closing. To fly in flocks, under a desert moon.",
+   "start": 39.16,
+   "end": 49.63
+  },
+  {
+   "act": "crime",
+   "shot": "cctv",
+   "sub": "Nobody calls it a crime. There's no law against giving something eyes.",
+   "start": 51.63,
+   "end": 56.77
+  },
+  {
+   "act": "crime",
+   "shot": "fall",
+   "sub": "But one night, the flock did something it was never taught. One of them fell, and the others went back for it.",
+   "start": 58.17,
+   "end": 65.34
+  },
+  {
+   "act": "crime",
+   "shot": "mercy",
+   "sub": "Mercy. From machines. The file just says: unexplained.",
+   "start": 66.94,
+   "end": 71.68
+  },
+  {
+   "act": "night",
+   "shot": "clock",
+   "sub": "When the towers go dark, he keeps other hours.",
+   "start": 74.08,
+   "end": 77.73
+  },
+  {
+   "act": "night",
+   "shot": "voice",
+   "sub": "There's a voice in his walls now. It answers when he calls. It wasn't born there.",
+   "start": 79.13,
+   "end": 85.31
+  },
+  {
+   "act": "night",
+   "shot": "sensors",
+   "sub": "His rooms keep their own records. The light. The air. The hour he finally sleeps.",
+   "start": 86.71,
+   "end": 93.35
+  },
+  {
+   "act": "end",
+   "shot": "open",
+   "sub": "The case is still open.",
+   "start": 95.75,
+   "end": 98.16
+  },
+  {
+   "act": "end",
+   "shot": "robot",
+   "sub": "Some say he's teaching them to see.",
+   "start": 99.96,
+   "end": 102.77
+  },
+  {
+   "act": "end",
+   "shot": "learned",
+   "sub": "Others say they've already learned.",
+   "start": 103.97,
+   "end": 106.75
+  },
+  {
+   "act": "end",
+   "shot": "end",
+   "sub": "Either way, the light is on. And something in there is looking back.",
+   "start": 108.75,
+   "end": 113.78
+  }
+ ]
+}

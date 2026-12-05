@@ -1,18 +1,15 @@
 import "@fontsource-variable/geist";
 import "./styles.css";
-import { initDoc } from "./doc";
 import { initHero } from "./hero";
+import { initOpening } from "./opening";
 
 const top = document.getElementById("top-bar")!;
 const heroEl = document.getElementById("top")!;
-const about = document.getElementById("about")!;
 
-// The CRT on the desk plays the documentary: clicking it brings you to About and starts it.
-const tv = initHero(() => {
-  about.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  doc.play();
-});
-const doc = initDoc(tv);
+// The opening plays in place, over the picture: from the CRT on the desk, or the button under it.
+const opening = initOpening();
+initHero(opening.play);
+document.getElementById("play")!.addEventListener("click", opening.play);
 
 // The header goes solid once you're past the picture, and marks the section you're in.
 const solid = () => top.classList.toggle("is-solid", scrollY > heroEl.offsetHeight - 70);

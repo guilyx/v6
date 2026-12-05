@@ -24,18 +24,18 @@ export interface Desk {
 }
 
 const C = {
-  wall: 0xc6a48e,
-  wallShade: 0xae8c79,
-  trim: 0xefe4d2,
-  desk: 0x8a5a3c,
-  deskEdge: 0x6e4630,
-  curtain: 0xd9b48c,
+  wall: 0x7f8584,
+  wallShade: 0x666b6b,
+  trim: 0xa8a69e,
+  desk: 0x5b3b29,
+  deskEdge: 0x442b1e,
+  curtain: 0x6d5d4f,
   tvBody: 0x24252e,
   console: 0x2e2f39,
-  lamp: 0xd9503e,
-  pot: 0xc0663f,
-  leaf: 0x4f9a5c,
-  leafDark: 0x2f6b45,
+  lamp: 0xa8432f,
+  pot: 0x7e4a33,
+  leaf: 0x3f6b52,
+  leafDark: 0x22433a,
   mug: 0xe2d6c6,
   paper: 0xf6eedc,
   cable: 0x18161f,
@@ -147,7 +147,7 @@ export function buildDesk(): Desk {
     new THREE.Vector3(-0.21, 0.84 + 0.245 + 0.1575, -1.52 + 0.2315),
     new THREE.Vector3(0.21, 0.84 + 0.245 - 0.1575, -1.52 + 0.2315),
   ];
-  const tvLight = new THREE.PointLight(0x6f8cff, 1.6, 1.8, 1.5);
+  const tvLight = new THREE.PointLight(0x5fd8ff, 1.4, 1.8, 1.5);
   tvLight.position.set(0, 1.08, -1.05);
   g.add(tvLight);
 

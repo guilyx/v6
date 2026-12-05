@@ -3,7 +3,8 @@ import * as THREE from "three";
 import { buildDesk } from "./desk";
 import { buildPost } from "./lib/post";
 import { buildOutside } from "./lib/sky";
-import { MINCHO, PIXEL } from "./lib/toon";
+import { lightRoom } from "./lib/light";
+import { KUFI, MINCHO, PIXEL } from "./lib/toon";
 
 // Renders the hero once. scripts/bake.mjs opens this page and calls window.__bake().
 
@@ -13,7 +14,8 @@ const H = 1440;
 async function bake() {
   await Promise.all([
     document.fonts.load(`16px ${PIXEL}`, "ABCabc0123 ▶★λ→"),
-    document.fonts.load(`800 40px ${MINCHO}`, "第六話ロボットは見ている待機中EPISODE06"),
+    document.fonts.load(`800 40px ${MINCHO}`, "第六話ロボットは見ている待機中EPISODE06眼科夢"),
+    document.fonts.load(`700 40px ${KUFI}`, "مفتوح عين"),
   ]);
   const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -29,18 +31,12 @@ async function bake() {
   camera.position.set(0, 1.14, 0.5);
   camera.lookAt(0, 1.14 + Math.tan(0.08) * 2.5, -2);
 
-  scene.add(new THREE.HemisphereLight(0x6d62c0, 0x2a1830, 0.95));
-  const moon = new THREE.DirectionalLight(0xb4c0ff, 1.6);
-  moon.position.set(1.2, 4.2, -6.5);
-  moon.target.position.set(0, 0.7, -1.2);
-  moon.castShadow = true;
-  moon.shadow.mapSize.set(2048, 2048);
-  moon.shadow.bias = -0.0006;
-  Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 16 });
-  scene.add(moon, moon.target);
+  lightRoom(scene, 2048);
 
   const outside = buildOutside();
   outside.update(12.3);
+  // the page draws its own rain over the window, moving
+  outside.rain.visible = false;
   scene.add(outside.group);
   const desk = buildDesk();
   scene.add(desk.group);

@@ -1,90 +1,61 @@
 import "./fonts.css";
 import * as THREE from "three";
-import { buildDesk } from "./desk";
-import { buildPost } from "./lib/post";
-import { buildOutside } from "./lib/sky";
-import { lightRoom } from "./lib/light";
-import { KUFI, MINCHO, PIXEL } from "./lib/toon";
+import { OVERVIEW, type View } from "../src/scene/cameras";
+import { buildDesk } from "../src/scene/desk";
+import { buildDisplays } from "../src/scene/displays";
+import { buildPost } from "../src/scene/post";
+import { buildOutside } from "../src/scene/sky";
+import { buildSwarm } from "../src/scene/swarm";
+import { lightRoom } from "../src/scene/light";
+import { KUFI, MINCHO, PIXEL } from "../src/scene/toon";
 
-// Renders the hero once. scripts/bake.mjs opens this page and calls window.__bake().
-
-const W = 2560;
-const H = 1440;
+// Renders the first paint: the desk from the two overview cameras, as the live page will show it before
+// anything moves. scripts/bake.mjs opens this page and calls window.__bake().
 
 async function bake() {
   await Promise.all([
-    document.fonts.load(`16px ${PIXEL}`, "ABCabc0123 ▶★λ→"),
-    document.fonts.load(`800 40px ${MINCHO}`, "第六話ロボットは見ている待機中EPISODE06眼科夢"),
+    document.fonts.load(`16px ${PIXEL}`, "ABCabc0123 ▶★λ→●○"),
+    document.fonts.load(`800 40px ${MINCHO}`, "第六話ロボットは見ている待機中EPISODE06眼科夢Transmissions"),
     document.fonts.load(`700 40px ${KUFI}`, "مفتوح عين"),
   ]);
-  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1);
-  renderer.setSize(W, H);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  document.body.appendChild(renderer.domElement);
-
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(46, W / H, 0.05, 1500);
-  camera.position.set(0, 1.14, 0.5);
-  camera.lookAt(0, 1.14 + Math.tan(0.08) * 2.5, -2);
-
   lightRoom(scene, 2048);
-
   const outside = buildOutside();
-  outside.update(12.3);
-  // the page draws its own rain over the window, moving
-  outside.rain.visible = false;
+  outside.update(12.3, 3.1);
   scene.add(outside.group);
-  const desk = buildDesk();
+  const displays = buildDisplays();
+  displays.crtCover(0);
+  displays.monitorIdle(0);
+  displays.phoneIdle(0);
+  displays.voiceDraw(0, false);
+  displays.clockText("03:14");
+  const desk = buildDesk(displays);
   scene.add(desk.group);
+  const swarm = buildSwarm();
+  for (let i = 0; i < 240; i++) swarm.flock(1 / 30, i / 30);
+  scene.add(swarm.points);
 
-  // full picture
-  const post = buildPost(renderer, scene, camera, W, H, 1, 8);
-  post.grade.uniforms.uFade.value = 1;
-  post.grade.uniforms.uGlitch.value = 0;
-  post.composer.render(0);
-  const full = renderer.domElement.toDataURL("image/png");
-
-  // mask: white where you see outside, black where you see the room
-  const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  const white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-  const swap = new Map<THREE.Object3D, THREE.Material | THREE.Material[]>();
-  desk.group.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    swap.set(m, m.material);
-    if (m.userData.neon) {
-      const src = m.material as THREE.MeshBasicMaterial;
-      m.material = new THREE.MeshBasicMaterial({ color: 0x000000, map: src.map, transparent: true });
-    } else m.material = black;
-  });
-  outside.group.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if ((o as THREE.Points).isPoints) o.visible = false;
-    else if (m.isMesh) {
-      swap.set(m, m.material);
-      m.material = white;
-    }
-  });
-  const maskR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  maskR.setPixelRatio(1);
-  maskR.setSize(W, H);
-  maskR.setClearColor(0xffffff);
-  maskR.render(scene, camera);
-  const mask = maskR.domElement.toDataURL("image/png");
-  swap.forEach((mat, m) => ((m as THREE.Mesh).material = mat));
-
-  // where things are, in image pixels
-  const px = (v: THREE.Vector3) => {
-    const p = v.clone().project(camera);
-    return [Math.round(((p.x + 1) / 2) * W * 10) / 10, Math.round(((1 - p.y) / 2) * H * 10) / 10];
+  const shot = (v: View, W: number, H: number) => {
+    const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const camera = new THREE.PerspectiveCamera(v.fov, W / H, 0.02, 1500);
+    camera.position.set(...v.pos);
+    camera.lookAt(...v.target);
+    swarm.setScale(v.fov, H);
+    const post = buildPost(renderer, scene, camera, W, H, 1, 8);
+    post.grade.uniforms.uFade.value = 1;
+    post.grade.uniforms.uGlitch.value = 0;
+    post.composer.render(0);
+    const url = renderer.domElement.toDataURL("image/png");
+    renderer.dispose();
+    return url;
   };
-  const marks: Record<string, number[][]> = {};
-  for (const [k, vs] of Object.entries(desk.marks)) marks[k] = vs.map(px);
-  return { full, mask, marks, size: [W, H] };
+  return { wide: shot(OVERVIEW.wide, 2560, 1440), tall: shot(OVERVIEW.tall, 1080, 2340) };
 }
 
 (window as unknown as { __bake: typeof bake }).__bake = bake;

@@ -1,10 +1,10 @@
-"""Render the opening's narration and its score. The voice is Kokoro, an open TTS model run locally (no
+"""Render the story's narration and its score. The voice is Kokoro, an open TTS model run locally (no
 provider, no key); the score (rain, a low drone, two pads, a hit at the last act) is synthesized here with numpy.
 
 pip install kokoro-onnx soundfile numpy, and ffmpeg (with rubberband not needed).
 Model files from the kokoro-onnx releases: kokoro-v1.0.int8.onnx and voices-v1.0.bin, in one folder.
-Reads scripts/story.json; writes bake/narration.mp3 (the film's soundtrack) and src/story.json (the timings
-the film is cut to and the subtitles the page shows).
+Reads scripts/story.json; writes src/assets/story/narration.mp3 (what the page plays) and src/story.json (the
+timings the shots are cut to, and the subtitles).
 Usage: python3 scripts/narrate.py <model-dir> [voice]
 """
 import json, os, subprocess, sys, tempfile
@@ -175,6 +175,6 @@ probe = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{tmp}/mix.wav", "-af",
 m = json.loads(probe[probe.rindex("{"):])
 ln = (f"loudnorm=I=-16:TP=-1.5:LRA=20:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
       f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{tmp}/mix.wav", "-af", ln, "-ar", str(SR), "-b:a", "192k", "bake/narration.mp3"], check=True)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{tmp}/mix.wav", "-af", ln, "-ar", str(SR), "-b:a", "96k", "src/assets/story/narration.mp3"], check=True)
 json.dump({"voice": voice, "duration": round(total, 2), "lines": lines}, open("src/story.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print(f"bake/narration.mp3, src/story.json: {total:.1f} s")
+print(f"src/assets/story/narration.mp3, src/story.json: {total:.1f} s")

@@ -3,15 +3,14 @@
   "type": "module",
   "version": "6.0.0",
   "private": true,
-  "description": "v6 of Erwin Lejeune's portfolio: a desk at 3 a.m. in Abu Dhabi, and a short documentary",
+  "description": "v6 of Erwin Lejeune's portfolio: a live desk at 3 a.m. in Abu Dhabi, and a short documentary on its CRT",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "bake": "node scripts/bake.mjs bake/out && python3 scripts/bake-images.py bake/out",
-    "narrate": "python3 scripts/narrate.py",
-    "film": "node scripts/film.mjs bake/out/frames"
+    "narrate": "python3 scripts/narrate.py"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0"

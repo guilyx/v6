@@ -1,15 +1,31 @@
 import * as THREE from "three";
-import { buildDog } from "./lib/dog";
-import { CARTS, crtMaterial, neonTex, posterTex } from "./lib/screens";
-import { INK, PIXEL, box, canvasTex, cyl, glow, place, plane, rbox, rng, sphere, toon } from "./lib/toon";
+import type { Displays } from "./displays";
+import { buildDog } from "./dog";
+import { CARTS, crtMaterial, neonTex, posterTex } from "./screens";
+import { INK, PIXEL, box, canvasTex, cyl, glow, place, plane, rbox, rng, sphere, toon } from "./toon";
 
-// The hero: a desk under a window at 3 a.m., seen head-on from the chair. Rendered once, at build time.
-// Everything that moves on the page (the swarm, the CRT, the clock, the robot's eye) is drawn over the
-// image in the browser; this file only has to say where those things are.
+// The whole site is this desk, at 3 a.m. in Abu Dhabi. Four things on it have a screen, and each screen
+// holds a section: the CRT (about, and the story), the tall monitor (experience), the phone (posts) and
+// the little voice box (contact). The page parks the camera square in front of a screen and lays the
+// section's HTML exactly over it.
+
+export type Section = "about" | "experience" | "posts" | "contact";
+export const SECTIONS: Section[] = ["about", "experience", "posts", "contact"];
+
+export interface Screen {
+  /** A plane facing +z in its own space; the camera parks on that axis. */
+  mesh: THREE.Mesh;
+  w: number;
+  h: number;
+}
 
 export interface Desk {
   group: THREE.Group;
-  /** Handles the film animates. */
+  screens: Record<Section, Screen>;
+  /** What you can point at, per section (raycast these, recursively). */
+  hot: Record<Section, THREE.Object3D>;
+  /** Where each label hangs, in world space. */
+  anchors: Record<Section, THREE.Vector3>;
   parts: {
     screen: THREE.Mesh;
     tvLight: THREE.PointLight;
@@ -17,9 +33,12 @@ export interface Desk {
     warm: THREE.PointLight;
     bulb: THREE.Mesh;
     dog: ReturnType<typeof buildDog>;
+    /** The robot's eye, for the close-up in the story. */
+    eye: THREE.Object3D | null;
     consoleDisplay: THREE.Mesh;
+    leds: THREE.Object3D[];
   };
-  /** Points the page needs, in world space. */
+  /** Points the story needs, in world space. */
   marks: Record<string, THREE.Vector3[]>;
 }
 
@@ -41,10 +60,22 @@ const C = {
   cable: 0x18161f,
 };
 
-export function buildDesk(): Desk {
+export function buildDesk(d: Displays): Desk {
   const g = new THREE.Group();
   const r = rng(6);
   const marks: Record<string, THREE.Vector3[]> = {};
+  const leds: THREE.Object3D[] = [];
+  const screenMat = (map: THREE.Texture) => {
+    const m = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+    m.color.setScalar(1.25);
+    return m;
+  };
+
+  // ── The rest of the room: floor, side walls, ceiling ──
+  g.add(place(new THREE.Mesh(new THREE.PlaneGeometry(6, 5), toon(0x2e2622)), [0, 0, -0.5], { rot: [-Math.PI / 2, 0, 0] }));
+  g.add(box([0.1, 3.2, 3.8], toon(0x6f7473), [-2.45, 1.6, -0.2]));
+  g.add(box([0.1, 3.2, 3.8], toon(0x6f7473), [2.45, 1.6, -0.2]));
+  g.add(box([5, 0.1, 3.8], toon(0x5d6261), [0, 3.15, -0.2]));
 
   // ── Wall with a window: opening x -1.35..1.35, y 0.95..2.38, at z = -2 ──
   const wall = toon(C.wall);
@@ -93,7 +124,7 @@ export function buildDesk(): Desk {
   g.add(neonLight);
   marks.neon = [new THREE.Vector3(-1.0, 2.265, -1.95), new THREE.Vector3(-0.44, 2.055, -1.95)];
 
-  const poster = plane(0.46, 0.65, new THREE.MeshToonMaterial({ map: posterTex(), gradientMap: toon(0).gradientMap }), [1.84, 1.62, -1.99]);
+  const poster = plane(0.46, 0.65, new THREE.MeshToonMaterial({ map: posterTex(), gradientMap: toon(0).gradientMap }), [1.86, 1.74, -1.99]);
   poster.rotation.z = 0.02;
   g.add(poster);
 
@@ -101,12 +132,15 @@ export function buildDesk(): Desk {
   const desk = toon(C.desk);
   g.add(box([4.8, 0.05, 1.05], desk, [0, 0.715, -1.42]));
   g.add(box([4.8, 0.03, 0.02], toon(C.deskEdge), [0, 0.705, -0.895]));
+  for (const x of [-2.25, 2.25]) for (const z of [-0.98, -1.88]) g.add(box([0.05, 0.69, 0.05], toon(0x6e4630), [x, 0.345, z]));
+  g.add(box([4.5, 0.4, 0.03], toon(0x6e4630), [0, 0.45, -1.9]));
 
   // ── CRT on the console ──
   const con = new THREE.Group();
   con.add(rbox([0.5, 0.1, 0.36], 0.015, toon(C.console), [0, 0.05, 0]));
   con.add(box([0.22, 0.015, 0.06], toon(0x15151c), [-0.06, 0.1, -0.05]));
-  const consoleDisplay = box([0.14, 0.04, 0.005], glow(0x0b1a16, 1), [0.13, 0.055, 0.181], { ink: false });
+  const consoleDisplay = box([0.14, 0.04, 0.005], screenMat(d.clock), [0.13, 0.055, 0.181], { ink: false });
+  (consoleDisplay.material as THREE.MeshBasicMaterial).color.setScalar(1.3);
   con.add(consoleDisplay);
   for (let k = 0; k < 4; k++) con.add(box([0.03, 0.012, 0.01], toon(0x5a5c6b), [-0.18 + k * 0.045, 0.03, 0.18]));
   con.add(box([0.01, 0.01, 0.004], glow(0xff3b30, 2.4), [-0.21, 0.065, 0.182], { ink: false }));
@@ -137,8 +171,7 @@ export function buildDesk(): Desk {
   );
   brand.position.set(-0.17, 0.43, 0.2305);
   tv.add(brand);
-  // the screen is drawn by the page; here it's a dark glass
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.315), crtMaterial(null, { offTint: 0x0d1030 }));
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.315), crtMaterial(d.crt, { offTint: 0x0d1030 }));
   screen.position.set(0, 0.245, 0.2315);
   tv.add(screen);
   place(tv, [0, 0.84, -1.52]);
@@ -230,7 +263,7 @@ export function buildDesk(): Desk {
   const cup = new THREE.Group();
   cup.add(cyl(0.045, 0.045, 0.11, toon(0x3c6e8f), [0, 0.055, 0]));
   for (let k = 0; k < 4; k++) cup.add(cyl(0.005, 0.005, 0.2, toon([0xffd23f, 0xe24a3b, 0x2b2b38, 0x2f6bff][k]), [Math.cos(k * 1.7) * 0.02, 0.13, Math.sin(k * 1.7) * 0.02], { rot: [(k - 1.5) * 0.12, 0, (k - 1.5) * 0.1] }));
-  place(cup, [-1.0, 0.74, -1.22]);
+  place(cup, [-1.14, 0.74, -1.32]);
   g.add(cup);
 
   // an open notebook with handwriting
@@ -258,7 +291,7 @@ export function buildDesk(): Desk {
   pages.position.y = 0.0135;
   book.add(pages);
   book.add(cyl(0.005, 0.005, 0.15, toon(0x111122), [0.06, 0.02, 0.03], { rot: [Math.PI / 2, 0, 0.9] }));
-  place(book, [-0.58, 0.74, -1.12], { rot: [0, 0.12, 0] });
+  place(book, [-0.5, 0.74, -1.1], { rot: [0, 0.12, 0] });
   g.add(book);
 
   const mug = new THREE.Group();
@@ -306,10 +339,21 @@ export function buildDesk(): Desk {
   place(stack, [0.62, 0.74, -1.6]);
   g.add(stack);
 
+  // the phone, on a little stand, leaning back: posts
   const phone = new THREE.Group();
-  phone.add(rbox([0.078, 0.009, 0.16], 0.006, new THREE.MeshStandardMaterial({ color: 0x0c0c12, roughness: 0.25, metalness: 0.4 })));
-  phone.add(rbox([0.026, 0.003, 0.03], 0.004, toon(0x2a2a36), [-0.018, 0.005, -0.05]));
-  place(phone, [0.5, 0.745, -1.12], { rot: [0, 0.4, 0] });
+  const stand = toon(0x3a3b46);
+  phone.add(rbox([0.09, 0.008, 0.07], 0.003, stand, [0, 0.004, 0]));
+  phone.add(box([0.09, 0.016, 0.006], stand, [0, 0.012, 0.03]));
+  const lean = new THREE.Group();
+  lean.position.set(0, 0.008, 0.018);
+  lean.rotation.x = -0.32;
+  lean.add(rbox([0.08, 0.165, 0.009], 0.008, new THREE.MeshStandardMaterial({ color: 0x0c0c12, roughness: 0.25, metalness: 0.4 }), [0, 0.0825, 0]));
+  const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.071, 0.151), screenMat(d.phone));
+  phoneScreen.position.set(0, 0.0825, 0.0047);
+  lean.add(phoneScreen);
+  phone.add(lean);
+  phone.add(box([0.012, 0.11, 0.008], stand, [0, 0.055, -0.012], { rot: [0.32, 0, 0] }));
+  place(phone, [0.4, 0.74, -1.14], { rot: [0, -0.22, 0] });
   g.add(phone);
 
   const notes = [
@@ -329,6 +373,55 @@ export function buildDesk(): Desk {
     n.position.set(x, 0.7425, z);
     g.add(n);
   }
+
+  // a tall monitor on the right, turned toward the chair: experience
+  const mon = new THREE.Group();
+  const monBody = toon(0x34363f);
+  mon.add(rbox([0.22, 0.014, 0.16], 0.006, monBody, [0, 0.007, 0]));
+  mon.add(box([0.04, 0.26, 0.025], monBody, [0, 0.14, -0.04]));
+  mon.add(rbox([0.336, 0.49, 0.034], 0.012, monBody, [0, 0.41, -0.012]));
+  const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.44), screenMat(d.monitor));
+  monScreen.position.set(0, 0.418, 0.0055);
+  mon.add(monScreen);
+  const monLed = box([0.008, 0.004, 0.003], glow(0x6ff3ff, 2.2), [0.14, 0.18, 0.0055], { ink: false });
+  mon.add(monLed);
+  place(mon, [1.42, 0.74, -1.62], { rot: [0, -0.55, 0] });
+  g.add(mon);
+
+  // the voice box: a small screen that listens, and a speaker beside it: contact
+  const voice = new THREE.Group();
+  const vBody = toon(0x1c1d24);
+  voice.add(box([0.2, 0.012, 0.09], vBody, [0, 0.006, -0.01]));
+  const tilt = new THREE.Group();
+  tilt.position.set(0, 0.012, 0.0);
+  tilt.rotation.x = -0.16;
+  tilt.add(rbox([0.24, 0.17, 0.02], 0.008, vBody, [0, 0.085, 0]));
+  const voiceScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.216, 0.146), screenMat(d.voice));
+  voiceScreen.position.set(0, 0.087, 0.0105);
+  tilt.add(voiceScreen);
+  voice.add(tilt);
+  voice.add(box([0.12, 0.1, 0.012], vBody, [0, 0.05, -0.045], { rot: [0.5, 0, 0] }));
+  voice.add(cyl(0.05, 0.05, 0.035, toon(0x2a2b35), [0.19, 0.0175, 0.01], { seg: 24 }));
+  voice.add(cyl(0.036, 0.036, 0.004, glow(0x6ff3ff, 1.2), [0.19, 0.036, 0.01], { ink: false, seg: 24 }));
+  place(voice, [-0.88, 0.74, -1.08], { rot: [0, 0.45, 0] });
+  g.add(voice);
+
+  // sensors: one on the sill, a motion sensor up by the window
+  const sill = new THREE.Group();
+  sill.add(rbox([0.07, 0.03, 0.07], 0.012, toon(0xeeeef5)));
+  const led1 = sphere(0.005, glow(0x7dff9a, 2.5), [0.02, 0.016, 0.03], { ink: false });
+  sill.add(led1);
+  place(sill, [1.05, 0.985, -1.9]);
+  g.add(sill);
+  const pir = new THREE.Group();
+  pir.add(rbox([0.06, 0.06, 0.04], 0.015, toon(0xeeeef5)));
+  pir.add(sphere(0.018, toon(0xd8d8e2), [0, 0, 0.02]));
+  const led2 = sphere(0.004, glow(0xff3b30, 2.5), [0.02, -0.02, 0.022], { ink: false });
+  pir.add(led2);
+  place(pir, [-1.05, 2.3, -1.93]);
+  g.add(pir);
+  leds.push(led1, led2, monLed);
+  marks.sensors = [new THREE.Vector3(1.05, 0.99, -1.9), new THREE.Vector3(-1.05, 2.3, -1.93)];
 
   // Unit 6, desk-sized, lying on its pad and looking at you
   const dog = buildDog();
@@ -355,5 +448,35 @@ export function buildDesk(): Desk {
   cable([[0.0, 1.0, -1.72], [0.3, 0.75, -1.85], [0.9, 0.745, -1.8], [1.4, 0.745, -1.9], [1.7, 0.6, -1.98]], 0.007);
   cable([[-0.72, 0.75, -1.68], [-0.9, 0.745, -1.85], [-1.6, 0.745, -1.9], [-1.8, 0.5, -1.98]], 0.006);
 
-  return { group: g, marks, parts: { screen, tvLight, lamp, warm, bulb, dog, consoleDisplay } };
+  g.updateMatrixWorld(true);
+  marks.voice = [voiceScreen.getWorldPosition(new THREE.Vector3())];
+  marks.dog = [dog.group.getWorldPosition(new THREE.Vector3())];
+  // the eye, a little further out of the visor, so a close-up can find it
+  let eye: THREE.Object3D | null = null;
+  dog.head.traverse((m) => {
+    const geo = (m as THREE.Mesh).geometry as THREE.SphereGeometry | undefined;
+    if (geo?.parameters?.radius === 0.011) eye = m;
+  });
+  tv.userData.section = "about";
+  mon.userData.section = "experience";
+  phone.userData.section = "posts";
+  voice.userData.section = "contact";
+  const top = (o: THREE.Object3D, up: number) => {
+    const b = new THREE.Box3().setFromObject(o);
+    return b.getCenter(new THREE.Vector3()).setY(b.max.y + up);
+  };
+
+  return {
+    group: g,
+    marks,
+    screens: {
+      about: { mesh: screen, w: 0.42, h: 0.315 },
+      experience: { mesh: monScreen, w: 0.3, h: 0.44 },
+      posts: { mesh: phoneScreen, w: 0.071, h: 0.151 },
+      contact: { mesh: voiceScreen, w: 0.216, h: 0.146 },
+    },
+    hot: { about: tv, experience: mon, posts: phone, contact: voice },
+    anchors: { about: top(tv, 0.05), experience: top(mon, 0.05), posts: top(phone, 0.04), contact: top(voice, 0.04) },
+    parts: { screen, tvLight, lamp, warm, bulb, dog, eye, consoleDisplay, leds },
+  };
 }

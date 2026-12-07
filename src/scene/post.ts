@@ -21,7 +21,7 @@ class InkPass extends Pass {
     private camera: THREE.PerspectiveCamera,
     w: number,
     h: number,
-    private pr: number,
+    public pr: number,
   ) {
     super();
     this.target = new THREE.WebGLRenderTarget(w, h, { depthTexture: new THREE.DepthTexture(w, h) });
@@ -148,7 +148,8 @@ export interface Post {
   composer: EffectComposer;
   grade: ShaderPass;
   bloom: UnrealBloomPass;
-  setSize(w: number, h: number): void;
+  /** CSS size, and optionally a new pixel ratio (set the renderer's first). */
+  setSize(w: number, h: number, pr?: number): void;
 }
 
 /** Call after the renderer has its size and pixel ratio: the composer reads both. */
@@ -169,8 +170,11 @@ export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
     composer,
     grade,
     bloom,
-    setSize(nw, nh) {
+    setSize(nw, nh, npr = pr) {
+      pr = npr;
+      ink.pr = pr;
       // the composer resizes every pass at the effective (device pixel) size
+      composer.setPixelRatio(pr);
       composer.setSize(nw, nh);
       grade.uniforms.uRes.value.set(nw * pr, nh * pr);
     },

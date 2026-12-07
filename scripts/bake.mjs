@@ -1,5 +1,5 @@
-// Render the hero image: starts Vite, opens bake/, saves the picture, the window mask and the overlay
-// positions, then python3 scripts/bake-images.py turns them into the files the page loads.
+// Render the first paint: starts Vite, opens bake/, saves the two pictures (wide and tall), then
+// python3 scripts/bake-images.py turns them into the files the page loads.
 // Usage: node scripts/bake.mjs <out-dir>
 import { createServer } from "vite";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -15,13 +15,13 @@ await server.listen();
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on("pageerror", (e) => console.error(e));
+page.on("console", (m) => m.type() === "error" && console.error(m.text()));
 await page.goto("http://localhost:5199/bake/");
 await page.waitForFunction(() => window.__bake);
 const res = await page.evaluate(() => window.__bake());
 const png = (d) => Buffer.from(d.split(",")[1], "base64");
-writeFileSync(`${out}/full.png`, png(res.full));
-writeFileSync(`${out}/mask.png`, png(res.mask));
-writeFileSync(`${out}/marks.json`, JSON.stringify({ size: res.size, marks: res.marks }, null, 1));
-console.log(res.marks);
+writeFileSync(`${out}/wide.png`, png(res.wide));
+writeFileSync(`${out}/tall.png`, png(res.tall));
+console.log(`${out}/wide.png, ${out}/tall.png`);
 await browser.close();
 await server.close();

@@ -22,7 +22,7 @@ function firstPaint(): Plugin {
           html = html.replace(link, () => `<style>${String(chunk.source)}</style>`);
           delete bundle[name];
         }
-        const fonts = Object.keys(bundle).filter((n) => /geist-latin-wght-normal|dotgothic16-sub/.test(n));
+        const fonts = Object.keys(bundle).filter((n) => /geist-latin-wght-normal|dotgothic16/.test(n));
         const preload = fonts.map((n) => `<link rel="preload" href="/${n}" as="font" type="font/woff2" crossorigin>`).join("");
         return html.replace("</title>", `</title>${preload}`);
       },
@@ -34,7 +34,9 @@ export default defineConfig({
   plugins: [firstPaint()],
   build: {
     target: "es2022",
-    // the film is the only big file; everything else is small
+    // the narration is the only big file, and it loads when you press play
     assetsInlineLimit: 4096,
+    // three.js is most of the scene's chunk; it loads after the first paint, so its size is a known cost
+    chunkSizeWarningLimit: 700,
   },
 });

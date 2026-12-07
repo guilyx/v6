@@ -4,136 +4,157 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Erwin Lejeune · Robotics</title>
-    <meta name="description" content="Erwin Lejeune, a robotics leader in Abu Dhabi: robots that sense and interact with the world. SIRB.AI, TII, Coalescent Mobile Robotics." />
-    <meta name="theme-color" content="#0a0b1f" />
+    <meta name="description" content="Erwin Lejeune, a robotics leader in Abu Dhabi: robots that see, feel and find their way. SIRB.AI, TII, Coalescent Mobile Robotics." />
+    <meta name="theme-color" content="#07090b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Erwin Lejeune · Robotics" />
-    <meta property="og:description" content="A desk in Abu Dhabi at 3 a.m., a swarm outside the window, and a short documentary about the person who sits there." />
+    <meta property="og:description" content="A desk in Abu Dhabi at 3 a.m. Look around. The CRT has a story on it." />
     <meta property="og:image" content="https://v6.elejeune.me/og.jpg" />
     <meta property="og:url" content="https://v6.elejeune.me" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip" href="#about">Skip to the content</a>
+    <a class="skip" href="#about" data-go="about">Skip to the content</a>
 
-    <header class="top" id="top-bar">
-      <a class="brand" href="#top"><span class="rec" aria-hidden="true"></span>Erwin Lejeune</a>
-      <nav aria-label="Sections">
-        <a href="#about">About</a>
-        <a href="#experience">Experience</a>
-        <a href="#posts">Posts</a>
-        <a href="#contact">Contact</a>
-      </nav>
+    <!-- the first paint: the desk, baked at build time from the same camera the live scene starts on -->
+    <picture class="poster">
+      <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/src/assets/hero/tall-720.avif 720w, /src/assets/hero/tall-1080.avif 1080w" sizes="max(100vw, 46.2vh)" />
+      <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/src/assets/hero/tall-720.webp 720w, /src/assets/hero/tall-1080.webp 1080w" sizes="max(100vw, 46.2vh)" />
+      <source type="image/avif" srcset="/src/assets/hero/wide-1280.avif 1280w, /src/assets/hero/wide-1920.avif 1920w, /src/assets/hero/wide-2560.avif 2560w" sizes="max(100vw, 177.8vh)" />
+      <img
+        src="/src/assets/hero/wide-1920.webp"
+        srcset="/src/assets/hero/wide-1280.webp 1280w, /src/assets/hero/wide-1920.webp 1920w, /src/assets/hero/wide-2560.webp 2560w"
+        sizes="max(100vw, 177.8vh)"
+        width="2560"
+        height="1440"
+        alt="A desk under a rain-streaked window at night: a CRT television, a tall monitor, a phone on a stand, a small voice box, a desk lamp, a plant, a pink neon sign reading 待機中, and a small robot asleep on its charging pad. Outside, a dark city and a swarm of lights in the sky."
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+
+    <header class="top">
+      <a class="brand" href="./" data-go="desk"><span class="rec" aria-hidden="true"></span>Erwin Lejeune</a>
+      <button type="button" class="story-btn" data-story>
+        <span aria-hidden="true">▶</span> The story <span class="len" data-len>2:00</span>
+      </button>
     </header>
 
-    <section class="hero" id="top" aria-label="Erwin's desk in Abu Dhabi at night">
-      <div class="stage" id="stage">
-        <picture>
-          <source type="image/avif" srcset="/src/assets/hero/hero-1280.avif 1280w, /src/assets/hero/hero-1920.avif 1920w, /src/assets/hero/hero-2560.avif 2560w" sizes="(max-aspect-ratio: 5/4) 80vh, 100vw" />
-          <img
-            src="/src/assets/hero/hero-1920.webp"
-            srcset="/src/assets/hero/hero-1280.webp 1280w, /src/assets/hero/hero-1920.webp 1920w, /src/assets/hero/hero-2560.webp 2560w"
-            sizes="(max-aspect-ratio: 5/4) 80vh, 100vw"
-            width="2560"
-            height="1440"
-            alt="A desk under a window at night in Abu Dhabi: a CRT television on a game console, a stack of cartridges, a desk lamp, a plant, a pink neon sign reading 待機中, and a small robot on a charging pad. A drone swarm flies over the skyline."
-            fetchpriority="high"
-            decoding="async"
-          />
-        </picture>
-        <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
-        <i class="fx lamp" aria-hidden="true"></i>
-        <i class="fx neon" aria-hidden="true"></i>
-        <i class="fx steam" aria-hidden="true"><b></b><b></b><b></b></i>
-        <span class="clock" id="clock" aria-hidden="true">03:14</span>
-        <span class="visor" aria-hidden="true"><i class="eye" id="eye"></i></span>
-        <button type="button" class="tv" id="tv" aria-label="Play the documentary about Erwin">
-          <span class="tv-top"><span id="tv-state">▶▶ LOADING</span><span id="tv-ch">CH 06</span></span>
-          <span class="tv-mid" id="tv-mid"><span class="tv-bar"><i id="tv-bar"></i></span><span id="tv-pct">0%</span></span>
-          <span class="tv-bot" id="tv-bot">ABOUT.DOC</span>
-        </button>
-      </div>
-      <a class="scroll" href="#about" aria-label="Scroll to About">▼</a>
-    </section>
+    <div class="intro">
+      <h1>Erwin Lejeune</h1>
+      <p>I lead robotics teams in Abu Dhabi. This is my desk at 3 a.m.<span class="hint"> Pick a screen.</span></p>
+    </div>
+
+    <!-- labels that hang over the screens while you look at the whole desk -->
+    <div class="tags" aria-hidden="true">
+      <a class="tag" data-s="about" data-go="about" href="#about" tabindex="-1"><span>About</span></a>
+      <a class="tag" data-s="experience" data-go="experience" href="#experience" tabindex="-1"><span>Experience</span></a>
+      <a class="tag" data-s="posts" data-go="posts" href="#posts" tabindex="-1"><span>Posts</span></a>
+      <a class="tag" data-s="contact" data-go="contact" href="#contact" tabindex="-1"><span>Contact</span></a>
+    </div>
 
     <main>
-      <section id="about" class="sec">
-        <p class="sec-n">01 <span aria-hidden="true">自己紹介</span></p>
-        <h2>About</h2>
-        <p class="lede">
-          Hi, I'm Erwin. I build robots that see, feel and find their way around the real world, and I lead the
-          teams that make them: SIRB.AI, TII, and Coalescent before that. After hours I build silly little apps that
-          fix the annoying bits of my day, like a homemade Alexa running on Claude and a flat full of sensors.
-        </p>
-
-        <figure class="doc" id="doc">
-          <div class="doc-screen" id="doc-screen">
-            <div class="doc-shot"><video id="doc-video" src="/src/assets/doc/film.mp4" preload="none" playsinline></video></div>
-            <p class="doc-sub" id="doc-sub" aria-live="polite"></p>
-            <button type="button" class="doc-big" id="doc-big" aria-label="Play the documentary">
-              <img class="doc-poster" alt="" width="960" height="540" decoding="async" />
-              <span class="doc-big-k">▶ PLAY</span>
-              <span class="doc-big-t" id="doc-big-t">A short documentary about me</span>
-            </button>
-          </div>
-          <div class="doc-bar">
-            <button type="button" class="doc-btn" id="doc-play" aria-label="Play">▶</button>
-            <div class="doc-track" id="doc-track" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="88" aria-valuenow="0" tabindex="0"><i id="doc-fill"></i></div>
-            <span class="doc-time" id="doc-time">0:00</span>
-          </div>
-          <details class="doc-tx">
-            <summary>Transcript</summary>
-            <ol id="doc-tx"></ol>
+      <!-- the CRT -->
+      <section id="about" class="panel crt" data-title="About" tabindex="-1" aria-labelledby="about-h">
+        <div class="in">
+          <p class="k"><span>Case 06-117</span><span>01 · About <span aria-hidden="true">記録</span></span></p>
+          <h2 id="about-h">The file</h2>
+          <p class="lede">
+            The story on this screen is the legend. The truth is less dramatic: I build robots that see, feel and
+            find their way around, and I lead the teams that make them, now at SIRB.AI, before that TII and
+            Coalescent. After hours I wire up my own flat: a voice assistant running on Claude, and far too many sensors.
+          </p>
+          <p class="cta">
+            <button type="button" class="play" data-story><span aria-hidden="true">▶</span> Play the story</button>
+            <span class="meta"><span data-len>2:00</span> · sound on</span>
+          </p>
+          <details class="tx">
+            <summary>Read it instead</summary>
+            <ol id="tx"></ol>
           </details>
-        </figure>
+        </div>
       </section>
 
-      <section id="experience" class="sec">
-        <p class="sec-n">02 <span aria-hidden="true">仕事</span></p>
-        <h2>Experience</h2>
-        <ol class="rows">
-          <li><span class="yr">2026–now</span><b><a href="https://sirb.ai/">SIRB.AI</a></b><span class="role">Head of Robotics</span><span class="what">Swarms that repair themselves.</span></li>
-          <li><span class="yr">2024–now</span><b><a href="https://unchainedlabs.dev/">Unchained Labs</a></b><span class="role">Founder</span><span class="what">AI agents on your own machines.</span></li>
-          <li><span class="yr">2022–2026</span><b><a href="https://www.tii.ae/">TII</a></b><span class="role">Team Lead, Robotics Software</span><span class="what">Swarms, a team of nine, Caltech's M4.</span></li>
-          <li><span class="yr">2021–2022</span><b><a href="https://cm-robotics.com/">Coalescent</a></b><span class="role">Founding Robotics Engineer</span><span class="what">A robot in a real supermarket.</span></li>
-          <li><span class="yr">2020–2021</span><b><a href="https://www.ec-nantes.fr/">Centrale Nantes</a></b><span class="role">Robotics Researcher</span><span class="what">Multi-agent planning, two papers.</span></li>
-          <li><span class="yr">2018–2021</span><b><a href="https://www.hiventive.com/en/">Hiventive</a></b><span class="role">Embedded, then Software Engineer</span><span class="what">A microcontroller made of code.</span></li>
-          <li><span class="yr">2019</span><b><a href="https://ingeniarius.pt/">Ingeniarius</a></b><span class="role">Robotics Assistant</span><span class="what">Two maze competitions, both won.</span></li>
-        </ol>
-        <p class="more"><a href="https://resume.elejeune.me">Full résumé →</a></p>
+      <!-- the tall monitor -->
+      <section id="experience" class="panel mon" data-title="Experience" tabindex="-1" aria-labelledby="exp-h">
+        <div class="in">
+          <p class="k"><span>02 · Experience <span aria-hidden="true">足跡</span></span><span aria-hidden="true">tail -f trail.log</span></p>
+          <h2 id="exp-h">The trail</h2>
+          <ol class="rows">
+            <li><span class="yr">2026–now</span><b><a href="https://sirb.ai/">SIRB.AI</a></b><span class="role">Head of Robotics</span><span class="what">Swarms that repair themselves.</span></li>
+            <li><span class="yr">2024–now</span><b><a href="https://unchainedlabs.dev/">Unchained Labs</a></b><span class="role">Founder</span><span class="what">AI agents on your own machines.</span></li>
+            <li><span class="yr">2022–2026</span><b><a href="https://www.tii.ae/">TII</a></b><span class="role">Team Lead, Robotics Software</span><span class="what">Swarms, a team of nine, Caltech's M4.</span></li>
+            <li><span class="yr">2021–2022</span><b><a href="https://cm-robotics.com/">Coalescent</a></b><span class="role">Founding Robotics Engineer</span><span class="what">A robot in a real supermarket.</span></li>
+            <li><span class="yr">2020–2021</span><b><a href="https://www.ec-nantes.fr/">Centrale Nantes</a></b><span class="role">Robotics Researcher</span><span class="what">Multi-agent planning, two papers.</span></li>
+            <li><span class="yr">2018–2021</span><b><a href="https://www.hiventive.com/en/">Hiventive</a></b><span class="role">Embedded, then Software Engineer</span><span class="what">A microcontroller made of code.</span></li>
+            <li><span class="yr">2019</span><b><a href="https://ingeniarius.pt/">Ingeniarius</a></b><span class="role">Robotics Assistant</span><span class="what">Two maze competitions, both won.</span></li>
+          </ol>
+          <p class="more"><a href="https://resume.elejeune.me">Full résumé →</a></p>
+        </div>
       </section>
 
-      <section id="posts" class="sec">
-        <p class="sec-n">03 <span aria-hidden="true">文章</span></p>
-        <h2>Posts</h2>
-        <ol class="rows posts">
-          <li><time datetime="2026-10-19">Oct 2026</time><a href="https://v4.elejeune.me/blog/pi-voice-assistant/">A homemade Alexa, and the agents that will hack my house</a></li>
-          <li><time datetime="2026-08-12">Aug 2026</time><a href="https://v4.elejeune.me/blog/four-portfolios/">Four portfolios</a></li>
-          <li><time datetime="2026-08-11">Aug 2026</time><a href="https://v4.elejeune.me/blog/zucman/">zucman: a data-viz kit for a tax policy argument</a></li>
-          <li><time datetime="2026-08-10">Aug 2026</time><a href="https://v4.elejeune.me/blog/btview/">BTView: behavior trees you can actually review</a></li>
-          <li><time datetime="2026-08-09">Aug 2026</time><a href="https://v4.elejeune.me/blog/rostree/">rostree: exploring a graph instead of drawing a tree</a></li>
-          <li><time datetime="2026-08-06">Aug 2026</time><a href="https://v4.elejeune.me/blog/building-v4/">Building v4: leaner, and a little livelier</a></li>
-        </ol>
+      <!-- the phone -->
+      <section id="posts" class="panel phone" data-title="Posts" tabindex="-1" aria-labelledby="posts-h">
+        <div class="in">
+          <p class="k" aria-hidden="true"><span>03:14</span><span>▮▮▮</span></p>
+          <p class="k2">03 · Posts <span aria-hidden="true">通信</span></p>
+          <h2 id="posts-h">Transmissions</h2>
+          <ol class="msgs">
+            <li class="new"><a href="https://v4.elejeune.me/blog/pi-voice-assistant/"><b>A homemade Alexa, and the agents that will hack my house</b><time datetime="2026-10-19">Oct 2026</time></a></li>
+            <li><a href="https://v4.elejeune.me/blog/four-portfolios/"><b>Four portfolios</b><time datetime="2026-08-12">Aug 2026</time></a></li>
+            <li><a href="https://v4.elejeune.me/blog/zucman/"><b>zucman: a data-viz kit for a tax policy argument</b><time datetime="2026-08-11">Aug 2026</time></a></li>
+            <li><a href="https://v4.elejeune.me/blog/btview/"><b>BTView: behavior trees you can actually review</b><time datetime="2026-08-10">Aug 2026</time></a></li>
+            <li><a href="https://v4.elejeune.me/blog/rostree/"><b>rostree: exploring a graph instead of drawing a tree</b><time datetime="2026-08-09">Aug 2026</time></a></li>
+            <li><a href="https://v4.elejeune.me/blog/building-v4/"><b>Building v4: leaner, and a little livelier</b><time datetime="2026-08-06">Aug 2026</time></a></li>
+          </ol>
+        </div>
       </section>
 
-      <section id="contact" class="sec">
-        <p class="sec-n">04 <span aria-hidden="true">連絡</span></p>
-        <h2>Contact</h2>
-        <p class="lede">My inbox is open: robots, side projects, or just a hello. I always reply.</p>
-        <ul class="links">
-          <li><a href="mailto:erwin.lejeune15@gmail.com">erwin.lejeune15@gmail.com</a></li>
-          <li><a href="https://github.com/guilyx">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/erwinlejeune-lkn">LinkedIn</a></li>
-          <li><a href="https://resume.elejeune.me">Résumé</a></li>
-        </ul>
+      <!-- the voice box -->
+      <section id="contact" class="panel voice" data-title="Contact" tabindex="-1" aria-labelledby="contact-h">
+        <div class="in">
+          <p class="k"><span><span class="dot" aria-hidden="true">●</span> listening</span><span>04 · Contact <span aria-hidden="true">伝言</span></span></p>
+          <h2 id="contact-h">Leave a message</h2>
+          <p class="lede">Robots, side projects, or just a hello. I always reply, eventually.</p>
+          <ul class="links">
+            <li><a href="mailto:erwin.lejeune15@gmail.com">Email</a></li>
+            <li><a href="https://github.com/guilyx">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/erwinlejeune-lkn">LinkedIn</a></li>
+            <li><a href="https://resume.elejeune.me">Résumé</a></li>
+          </ul>
+          <p class="old">Earlier: <a href="https://v5.elejeune.me">v5</a> · <a href="https://v4.elejeune.me">v4</a> · <a href="https://github.com/guilyx/v6">source</a></p>
+        </div>
       </section>
     </main>
+
+    <nav class="dock" aria-label="Sections">
+      <a href="./" data-go="desk">Desk</a>
+      <a href="#about" data-go="about">About</a>
+      <a href="#experience" data-go="experience">Experience</a>
+      <a href="#posts" data-go="posts">Posts</a>
+      <a href="#contact" data-go="contact">Contact</a>
+    </nav>
+
+    <!-- the story, on the CRT: the canvas shrinks to the frame; overlays and subtitles sit on top -->
+    <div class="story" id="story" hidden>
+      <div class="story-frame" id="story-frame">
+        <canvas class="story-ov" id="story-ov" aria-hidden="true"></canvas>
+        <p class="story-sub" id="story-sub" aria-live="polite"></p>
+      </div>
+      <p class="story-hint">Turn your phone sideways for a bigger screen.</p>
+      <div class="story-bar">
+        <button type="button" class="story-ctl" id="story-pause" aria-label="Pause">❚❚</button>
+        <div class="story-track" id="story-track" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0" tabindex="0"><i id="story-fill"></i></div>
+        <span class="story-time" id="story-time">0:00</span>
+        <button type="button" class="story-ctl" id="story-skip">Back to the desk</button>
+      </div>
+    </div>
 
     <footer class="foot">
       <span>© 2026 Erwin Lejeune</span>
       <span>Earlier: <a href="https://v5.elejeune.me">v5</a> <a href="https://v4.elejeune.me">v4</a> · <a href="https://github.com/guilyx/v6">source</a></span>
-      <span class="foot-jp" aria-hidden="true">つづく</span>
+      <span class="foot-jp"><span>Case 06-117 · open</span> <span aria-hidden="true">つづく</span></span>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

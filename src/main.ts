@@ -1,28 +1,33 @@
 import "@fontsource-variable/geist";
 import "./styles.css";
-import { initDoc } from "./doc";
-import { initHero } from "./hero";
+import story from "./story.json";
 
-const top = document.getElementById("top-bar")!;
-const heroEl = document.getElementById("top")!;
-const about = document.getElementById("about")!;
+// Without WebGL (or without JavaScript) the page is a plain document: the picture of the desk, then the four
+// sections. With it, the desk goes live and the sections move onto its screens (src/app.ts).
 
-// The CRT on the desk plays the documentary: clicking it brings you to About and starts it.
-const tv = initHero(() => {
-  about.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  doc.play();
-});
-const doc = initDoc(tv);
+const html = document.documentElement;
+const len = Math.round(story.duration);
+document.querySelectorAll("[data-len]").forEach((el) => (el.textContent = `${Math.floor(len / 60)}:${String(len % 60).padStart(2, "0")}`));
+document.getElementById("tx")!.innerHTML = story.lines.map((l) => `<li>${l.sub}</li>`).join("");
 
-// The header goes solid once you're past the picture, and marks the section you're in.
-const solid = () => top.classList.toggle("is-solid", scrollY > heroEl.offsetHeight - 70);
-addEventListener("scroll", solid, { passive: true });
-solid();
-const links = [...top.querySelectorAll<HTMLAnchorElement>("nav a")];
-const spy = new IntersectionObserver(
-  (entries) => {
-    for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${e.target.id}`)));
-  },
-  { rootMargin: "-45% 0px -50% 0px" },
-);
-document.querySelectorAll("main .sec").forEach((s) => spy.observe(s));
+function webgl(): boolean {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+if (webgl()) {
+  html.classList.add("live");
+  const go = () => import("./app")
+    .then((m) => m.start())
+    .catch((e) => {
+      console.error(e);
+      html.classList.remove("live", "is-live", "is-story");
+      document.querySelector("canvas.gl")?.remove();
+    });
+  // the picture of the desk paints first; the live scene loads behind it and fades in
+  if (document.readyState === "complete") go();
+  else addEventListener("load", go, { once: true });
+}

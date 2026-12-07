@@ -1,0 +1,23 @@
+{
+  "voice": "bm_george",
+  "speed": 0.82,
+  "lines": [
+    { "act": "open", "shot": "rain", "pause": 1.2, "say": "It never rains in this city.", "sub": "It never rains in this city." },
+    { "act": "open", "shot": "window", "pause": 2.4, "say": "Except on the nights... it remembers him.", "sub": "Except on the nights it remembers him." },
+    { "act": "legend", "shot": "desk", "pause": 1.3, "say": "He came from the west, with salt in his coat, and a question he couldn't put down.", "sub": "He came from the west, with salt in his coat, and a question he couldn't put down." },
+    { "act": "legend", "shot": "eye", "pause": 2.0, "say": "What would it take... for iron to open its eyes?", "sub": "What would it take for iron to open its eyes?" },
+    { "act": "legend", "shot": "file", "pause": 1.6, "say": "In the old reports, he's only a name. Erwin. No rank. No photograph.", "sub": "In the old reports, he's only a name. Erwin. No rank. No photograph." },
+    { "act": "legend", "shot": "towers", "pause": 1.6, "say": "Three houses took him in. None of them woke up the same.", "sub": "Three houses took him in. None of them woke up the same." },
+    { "act": "legend", "shot": "vision", "pause": 2.0, "say": "He taught their machines to see. To feel their way through crowds, in aisles lit after closing. To fly in flocks, under a desert moon.", "sub": "He taught their machines to see. To feel their way through crowds, in aisles lit after closing. To fly in flocks, under a desert moon." },
+    { "act": "crime", "shot": "cctv", "pause": 1.4, "say": "Nobody calls it a crime. There's no law against giving something eyes.", "sub": "Nobody calls it a crime. There's no law against giving something eyes." },
+    { "act": "crime", "shot": "fall", "pause": 1.6, "say": "But one night, the flock did something it was never taught. One of them fell... and the others went back for it.", "sub": "But one night, the flock did something it was never taught. One of them fell, and the others went back for it." },
+    { "act": "crime", "shot": "mercy", "pause": 2.4, "say": "Mercy. From machines. The file just says: unexplained.", "sub": "Mercy. From machines. The file just says: unexplained." },
+    { "act": "night", "shot": "clock", "pause": 1.4, "say": "When the towers go dark, he keeps other hours.", "sub": "When the towers go dark, he keeps other hours." },
+    { "act": "night", "shot": "voice", "pause": 1.4, "say": "There's a voice in his walls now. It answers when he calls. It wasn't born there.", "sub": "There's a voice in his walls now. It answers when he calls. It wasn't born there." },
+    { "act": "night", "shot": "sensors", "pause": 2.4, "say": "His rooms keep their own records. The light. The air. The hour he finally sleeps.", "sub": "His rooms keep their own records. The light. The air. The hour he finally sleeps." },
+    { "act": "end", "shot": "open", "pause": 1.8, "say": "The case is still open.", "sub": "The case is still open." },
+    { "act": "end", "shot": "robot", "pause": 1.2, "say": "Some say he's teaching them to see.", "sub": "Some say he's teaching them to see." },
+    { "act": "end", "shot": "learned", "pause": 2.0, "say": "Others say they've already learned.", "sub": "Others say they've already learned." },
+    { "act": "end", "shot": "end", "pause": 3.5, "say": "Either way, the light is on. And something in there... is looking back.", "sub": "Either way, the light is on. And something in there is looking back." }
+  ]
+}

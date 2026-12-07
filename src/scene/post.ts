@@ -21,7 +21,7 @@ class InkPass extends Pass {
     private camera: THREE.PerspectiveCamera,
     w: number,
     h: number,
-    private pr: number,
+    public pr: number,
   ) {
     super();
     this.target = new THREE.WebGLRenderTarget(w, h, { depthTexture: new THREE.DepthTexture(w, h) });
@@ -133,10 +133,12 @@ const Grade = {
       col.g = texture2D(tDiffuse, uv).g;
       col.b = texture2D(tDiffuse, uv - c * ab).b;
       float l = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(vec3(l), col, 1.1);
-      // lift the blacks toward indigo, the colour of night in every 90s anime
-      col += vec3(0.004, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.12, l));
-      col *= smoothstep(0.95, 0.28, length(c * vec2(1.0, 1.2))) * 0.35 + 0.65;
+      // noir: a little less colour, shadows pushed to teal, highlights to sodium amber, blacks pressed down
+      col = mix(vec3(l), col, 0.62) * 0.92;
+      col *= mix(vec3(0.78, 0.98, 1.06), vec3(1.08, 0.97, 0.82), smoothstep(0.02, 0.45, l));
+      col = max(vec3(0.0), col - 0.004) * 1.04;
+      col += vec3(0.0, 0.004, 0.006) * (1.0 - smoothstep(0.0, 0.1, l));
+      col *= smoothstep(0.95, 0.25, length(c * vec2(1.0, 1.2))) * 0.45 + 0.55;
       gl_FragColor = vec4(col * uFade, 1.0);
     }
   `,
@@ -146,7 +148,8 @@ export interface Post {
   composer: EffectComposer;
   grade: ShaderPass;
   bloom: UnrealBloomPass;
-  setSize(w: number, h: number): void;
+  /** CSS size, and optionally a new pixel ratio (set the renderer's first). */
+  setSize(w: number, h: number, pr?: number): void;
 }
 
 /** Call after the renderer has its size and pixel ratio: the composer reads both. */
@@ -167,8 +170,11 @@ export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
     composer,
     grade,
     bloom,
-    setSize(nw, nh) {
+    setSize(nw, nh, npr = pr) {
+      pr = npr;
+      ink.pr = pr;
       // the composer resizes every pass at the effective (device pixel) size
+      composer.setPixelRatio(pr);
       composer.setSize(nw, nh);
       grade.uniforms.uRes.value.set(nw * pr, nh * pr);
     },

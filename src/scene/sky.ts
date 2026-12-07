@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { rng } from "./toon";
+import { KUFI, MINCHO, rng } from "./toon";
 
-// Outside the window: an anime night sky (flat two-tone clouds, a big moon), Abu Dhabi ten floors down,
-// lit windows, traffic, and red lights on the towers. Colours are written in sRGB and linearised in the shader.
+// Outside the window: a low, wet overcast lit orange from below, a moon somewhere behind it, Abu Dhabi ten
+// floors down in the smog, lit windows, traffic, red lights on the towers, neon, and rain. Colours are written
+// in sRGB and linearised in the shader.
 
 const NOISE = /* glsl */ `
 float hash3(vec3 p){ p = fract(p*0.3183099 + .1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -21,7 +22,8 @@ export const MOON_DIR = new THREE.Vector3(Math.sin(MOON_AZ) * Math.cos(MOON_EL),
 
 export interface Outside {
   group: THREE.Group;
-  update(t: number): void;
+  update(t: number, rainT?: number): void;
+  rain: THREE.Object3D;
 }
 
 export function buildOutside(): Outside {
@@ -45,35 +47,23 @@ export function buildOutside(): Outside {
         void main(){
           vec3 d = normalize(vDir);
           float h = d.y;
-          vec3 zen = vec3(0.035,0.045,0.16);
-          vec3 mid = vec3(0.10,0.12,0.38);
-          vec3 hor = vec3(0.36,0.20,0.50);
-          vec3 glow = vec3(0.98,0.52,0.50);
+          vec3 zen = vec3(0.018,0.026,0.034);
+          vec3 mid = vec3(0.07,0.07,0.075);
+          vec3 hor = vec3(0.40,0.22,0.11);
+          vec3 glow = vec3(0.92,0.52,0.22);
           vec3 col = mix(hor, mid, smoothstep(0.0, 0.22, h));
           col = mix(col, zen, smoothstep(0.22, 0.8, h));
           col = mix(glow, col, smoothstep(-0.03, 0.11, h));
-          // stars, only well above the city's glow
-          vec3 sp = d * 260.0; vec3 cell = floor(sp); float r = hash3(cell);
-          if (r > 0.982) {
-            vec3 c = fract(sp) - 0.5;
-            float s = smoothstep(0.16, 0.0, length(c)) * smoothstep(0.05, 0.2, h);
-            col += vec3(0.85,0.9,1.0) * s * (0.55 + 0.45*sin(uTime*1.7 + r*90.0));
-          }
-          // clouds: flat bands, a dark body with a lit edge on the moon side
-          vec3 q = vec3(d.x*2.6 + uTime*0.003, d.y*11.0, d.z*2.6);
+          // overcast: heavy, slow, lit from below by the city, so the low cloud is orange and the high is black
+          vec3 q = vec3(d.x*3.2 + uTime*0.004, d.y*9.0, d.z*3.2);
           float c = fbm(q);
-          float band = smoothstep(0.03, 0.09, h) * smoothstep(0.42, 0.2, h);
-          float edge = smoothstep(0.56, 0.575, c) * band;
-          float body = smoothstep(0.6, 0.615, fbm(q + vec3(0.04,-0.05,0.0))) * band;
-          float moonSide = 0.5 + 0.5*dot(normalize(d - uMoon*0.6), -uMoon);
-          col = mix(col, mix(vec3(0.42,0.36,0.72), vec3(0.85,0.72,0.95), smoothstep(0.85, 1.0, 1.0 - distance(d, uMoon))), edge);
-          col = mix(col, vec3(0.15,0.13,0.36) * (0.9 + 0.2*moonSide), body);
-          // the moon, and its halo
+          float under = smoothstep(0.32, 0.0, h);
+          vec3 cloud = mix(vec3(0.05,0.05,0.055), vec3(0.52,0.28,0.13), under * 0.9);
+          col = mix(col, cloud, smoothstep(0.38, 0.62, c) * smoothstep(-0.02, 0.06, h));
+          // the moon, somewhere behind it: a smear, never a disc
           float m = dot(d, uMoon);
-          float disc = smoothstep(0.99955, 0.99966, m);
-          float crater = fbm(d*160.0);
-          col += vec3(0.55,0.6,1.0) * (pow(max(m,0.0), 2500.0) * 0.35 + pow(max(m,0.0), 120.0) * 0.12);
-          col = mix(col, vec3(1.0,0.97,0.9) * (0.97 - 0.16*smoothstep(0.45,0.7,crater)), disc);
+          float thin = 1.0 - smoothstep(0.4, 0.7, c);
+          col += vec3(0.55,0.62,0.66) * (pow(max(m,0.0), 900.0) * 0.5 + pow(max(m,0.0), 90.0) * 0.08) * (0.25 + 0.75*thin);
           gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
         }
       `,
@@ -102,12 +92,19 @@ export function buildOutside(): Outside {
     if (Math.abs(Math.atan2(x, -(z - 2.4)) - MOON_AZ) < 0.1) h = Math.min(h, 34);
     towers.push({ x, z, w: 12 + r() * 18, d: 12 + r() * 18, h });
   }
+  // three houses: the tallest towers on the far shore, each with its own colour of crown
+  const HOUSES = [
+    { x: -96, z: -300, w: 16, d: 16, h: 124 },
+    { x: -18, z: -330, w: 18, d: 18, h: 138 },
+    { x: 74, z: -310, w: 15, d: 15, h: 118 },
+  ];
+  towers.push(...HOUSES);
   const geo = new THREE.BoxGeometry(1, 1, 1);
   geo.translate(0, 0.5, 0);
   const city = new THREE.InstancedMesh(
     geo,
     new THREE.ShaderMaterial({
-      uniforms: { ...uniforms, uGround: { value: GROUND_Y }, uFog: { value: new THREE.Color(0.36, 0.2, 0.5) } },
+      uniforms: { ...uniforms, uGround: { value: GROUND_Y }, uFog: { value: new THREE.Color(0.34, 0.2, 0.11) } },
       vertexShader: /* glsl */ `
         attribute float aSeed;
         varying vec3 vW; varying vec3 vN; varying float vSeed; varying float vTop;
@@ -141,16 +138,19 @@ export function buildOutside(): Outside {
           // a few windows change their mind every few seconds
           float blink = step(0.985, hash3(vec3(id, floor(uTime*0.25 + vSeed*10.0))));
           lit = abs(lit - blink * win);
-          vec3 wc = mix(vec3(1.0,0.80,0.48), vec3(0.62,0.9,1.0), step(0.68, fract(h*7.13)));
-          wc = mix(wc, vec3(1.0,0.48,0.78), step(0.965, fract(h*3.71)));
-          vec3 base = vec3(0.09,0.10,0.26);
+          vec3 wc = mix(vec3(1.0,0.66,0.32), vec3(0.55,0.92,0.95), step(0.8, fract(h*7.13)));
+          wc = mix(wc, vec3(1.0,0.3,0.55), step(0.975, fract(h*3.71)));
+          vec3 base = vec3(0.045,0.055,0.06);
           base *= abs(vN.z) > 0.5 ? 1.0 : 0.62;
           // a lit crown on the tall ones
-          float crown = step(vTop - 2.2, vW.y) * step(68.0, vTop - uGround) * (1.0 - step(0.5, vN.y));
-          vec3 col = base + mix(vec3(1.0,0.8,0.55) * 0.09, wc * lit * 0.78, detail) + vec3(0.6,0.85,1.0) * crown * 0.7;
+          float house = step(112.0, vTop - uGround);
+          float crown = step(vTop - mix(2.2, 6.0, house), vW.y) * step(68.0, vTop - uGround) * (1.0 - step(0.5, vN.y));
+          // the three houses each wear a colour: cyan, amber, red
+          vec3 crownC = house > 0.5 ? (vW.x < -50.0 ? vec3(0.3,0.9,1.0) : (vW.x > 40.0 ? vec3(1.0,0.22,0.35) : vec3(1.0,0.68,0.3))) : vec3(1.0,0.55,0.25);
+          vec3 col = base + mix(vec3(1.0,0.8,0.55) * 0.09, wc * lit * 0.78, detail) + crownC * crown * mix(0.6, 1.3, house);
           col = mix(col, base * 0.7, step(0.5, vN.y));
           float dist = length(vW.xz - cameraPosition.xz);
-          col = mix(col, uFog, (1.0 - exp(-dist * 0.0032)) * 0.82);
+          col = mix(col, uFog, (1.0 - exp(-dist * 0.0052)) * 0.9);
           gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
         }
       `,
@@ -172,7 +172,7 @@ export function buildOutside(): Outside {
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(2400, 2400),
     new THREE.ShaderMaterial({
-      uniforms: { ...uniforms, uMoon: { value: MOON_DIR }, uFog: { value: new THREE.Color(0.36, 0.2, 0.5) } },
+      uniforms: { ...uniforms, uMoon: { value: MOON_DIR }, uFog: { value: new THREE.Color(0.34, 0.2, 0.11) } },
       vertexShader: /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: /* glsl */ `
         varying vec3 vW; uniform float uTime; uniform vec3 uMoon; uniform vec3 uFog;
@@ -182,16 +182,16 @@ export function buildOutside(): Outside {
           // streets: a glowing grid on dark blocks
           vec2 g = abs(fract(vW.xz / vec2(34.0, 28.0)) - 0.5);
           float street = smoothstep(0.47, 0.49, max(g.x, g.y));
-          vec3 land = vec3(0.05,0.05,0.13) + vec3(1.0,0.62,0.3) * street * 0.55;
+          vec3 land = vec3(0.03,0.035,0.04) + vec3(1.0,0.55,0.22) * street * 0.6;
           // water: dark, with the moon's path and some glitter
-          vec3 wcol = vec3(0.04,0.05,0.16);
+          vec3 wcol = vec3(0.02,0.03,0.04);
           float path = exp(-pow((vW.x - cameraPosition.x + (vW.z - cameraPosition.z) * uMoon.x / uMoon.z) * 0.045, 2.0));
           float glit = step(0.82, vnoise(vec3(vW.x*0.35, vW.z*2.2, uTime*0.6)));
-          wcol += vec3(0.75,0.78,1.0) * path * glit * 0.9;
+          wcol += vec3(0.6,0.62,0.6) * path * glit * 0.4;
           wcol += vec3(1.0,0.7,0.5) * step(0.93, vnoise(vec3(vW.x*0.18, vW.z*3.0, uTime*0.4))) * 0.25;
           vec3 col = mix(land, wcol, water);
           float dist = length(vW.xz - cameraPosition.xz);
-          col = mix(col, uFog, (1.0 - exp(-dist * 0.0032)) * 0.82);
+          col = mix(col, uFog, (1.0 - exp(-dist * 0.0052)) * 0.9);
           gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
         }
       `,
@@ -269,10 +269,98 @@ export function buildOutside(): Outside {
   aviation.frustumCulled = false;
   group.add(aviation);
 
+  // ── Neon on the near towers: Arabic and Japanese, all of it about eyes, nights and being open ──
+  // placed as rooftop signs where the window shows them, clear of the CRT
+  const SIGNS: { text: string; font: string; color: string; core: string; at: [number, number, number]; w: number; h: number; vertical?: boolean }[] = [
+    { text: "مفتوح", font: `700 230px ${KUFI}`, color: "#ff2e7e", core: "#ffc2d8", at: [-14, 16.8, -62], w: 7, h: 3 },
+    { text: "眼科", font: `800 150px ${MINCHO}`, color: "#2fe6ff", core: "#d2fbff", at: [21.6, 11.8, -70], w: 2.6, h: 6.2, vertical: true },
+    { text: "عين", font: `700 230px ${KUFI}`, color: "#ffa733", core: "#ffe2b8", at: [-8.5, 14.8, -90], w: 4.2, h: 2.6 },
+    { text: "夢", font: `800 170px ${MINCHO}`, color: "#ff3b30", core: "#ffc6bf", at: [45, 12.8, -100], w: 2.8, h: 3.8, vertical: true },
+  ];
+  for (const sg of SIGNS) {
+    const c = document.createElement("canvas");
+    c.width = sg.vertical ? 256 : 640;
+    c.height = sg.vertical ? 640 : 280;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "rgba(6,4,8,.82)";
+    g.fillRect(0, 0, c.width, c.height);
+    g.font = sg.font;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.shadowColor = sg.color;
+    g.lineJoin = "round";
+    const chars = sg.vertical ? [...sg.text] : [sg.text];
+    chars.forEach((ch, i) => {
+      const y = sg.vertical ? (c.height / (chars.length + 0.4)) * (i + 0.7) : c.height / 2;
+      for (const [blur, col] of [[40, sg.color], [14, sg.color], [0, sg.core]] as const) {
+        g.shadowBlur = blur;
+        g.fillStyle = col;
+        g.fillText(ch, c.width / 2, y);
+      }
+    });
+    g.strokeStyle = sg.color;
+    g.lineWidth = 6;
+    g.shadowBlur = 18;
+    g.strokeRect(10, 10, c.width - 20, c.height - 20);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+    mat.color.setScalar(0.95);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(sg.w, sg.h), mat);
+    sign.position.set(...sg.at);
+    sign.lookAt(0, sg.at[1], 0.5);
+    group.add(sign);
+  }
+
+  // ── Rain: streaks falling between the window and the near towers ──
+  const rainTime = { value: 0 };
+  const N_RAIN = 2600;
+  const rp = new Float32Array(N_RAIN * 2 * 3);
+  const rd = new Float32Array(N_RAIN * 2 * 2);
+  for (let i = 0; i < N_RAIN; i++) {
+    const z = -3 - Math.pow(r(), 1.6) * 60;
+    const x = (r() - 0.5) * (8 - z * 1.2);
+    const y = -12 + r() * 36;
+    const len = 0.5 + r() * 0.7;
+    const speed = 9 + r() * 4; // one speed for both ends, or the streak stretches over time
+    for (let e = 0; e < 2; e++) {
+      rp.set([x, y, z], (i * 2 + e) * 3);
+      rd.set([e * len, speed], (i * 2 + e) * 2);
+    }
+  }
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
+  rg.setAttribute("aDat", new THREE.BufferAttribute(rd, 2));
+  const rain = new THREE.LineSegments(
+    rg,
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: rainTime },
+      vertexShader: /* glsl */ `
+        attribute vec2 aDat; uniform float uTime; varying float vA;
+        void main(){
+          vec3 p = position;
+          p.y = mod(p.y - aDat.y * uTime + 12.0, 36.0) - 12.0 - aDat.x;
+          p.x += aDat.x * 0.12;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          vA = clamp(6.0 / -mv.z, 0.05, 0.55);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `varying float vA; void main(){ gl_FragColor = vec4(vec3(0.75,0.62,0.5) * vA, 1.0); }`,
+    }),
+  );
+  rain.frustumCulled = false;
+  group.add(rain);
+
   return {
     group,
-    update(t: number) {
+    rain,
+    update(t: number, rainT = t) {
       uniforms.uTime.value = t;
+      rainTime.value = rainT;
     },
   };
 }
